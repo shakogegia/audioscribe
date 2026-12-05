@@ -1,11 +1,13 @@
 # AudioScribe
 
+@AGENTS.md
+
 A companion app for Audiobookshelf that uses AI for transcription, chat, and audiobook enhancement.
 
 ## Tech Stack
 
 - **Framework**: Next.js 16 (App Router, React 19, Turbopack)
-- **Styling**: Tailwind CSS 4 + shadcn/ui (Radix primitives)
+- **Styling**: Tailwind CSS 4 + shadcn/ui (`radix-maia` style, lucide icons, Figtree font)
 - **Database**: SQLite via Prisma 8 (`@prisma/orm-sqlite`, release candidate; driver is Node's built-in `node:sqlite`)
 - **Job Queue**: Python worker polling SQLite jobs table
 - **AI**: Vercel AI SDK with Anthropic, OpenAI, Google, xAI, Ollama
@@ -62,3 +64,5 @@ Single Next.js app with colocated frontend and backend. A Python worker runs as 
 - Prisma 8: query with `db.orm.<Model>` from `@/lib/prisma`; client components import row types and enum values from `@/lib/db-types`. After editing `prisma/contract.prisma`, run `pnpm db:generate` and commit the emitted files. Table/index names are mapped to the Prisma 7 names because the Python worker uses them directly; it writes timestamps as ISO 8601 UTC (`strftime('%Y-%m-%dT%H:%M:%fZ', 'now')`) to match.
 - Docker: single `Dockerfile` at root, no docker-compose. Use `Makefile` targets.
 - Conductor workspaces: scripts in `.conductor/` (env.sh, setup.sh, run.sh, archive.sh)
+- shadcn: add or update components with `pnpm exec shadcn add <name>`; `components.json` pins the maia style. Load the `shadcn` skill for any UI work. The shadcn MCP server is configured in `.mcp.json`.
+- Agent skills in `.claude/skills/` come from `npx skills` and are pinned in `skills-lock.json`. Refresh them with `npx skills update -p`; restore with `npx skills install`.

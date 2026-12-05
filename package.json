@@ -72,6 +72,7 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "cmdk": "^1.1.1",
+    "cn": "^0.5.2",
     "commander": "^15.1.0",
     "concurrently": "^10.1.0",
     "dayjs": "^1.11.23",
