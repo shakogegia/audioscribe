@@ -1,6 +1,6 @@
 "use server"
 
-import { prisma } from "@/lib/prisma"
+import { db } from "@/lib/prisma"
 import { getBatchLibraryItems } from "@/lib/audiobookshelf"
 
 export interface StatsData {
@@ -80,14 +80,11 @@ function getJobModel(metadata: string | null): string {
 
 export async function getTranscriptionStats(): Promise<StatsData> {
   // Query transcribed books with their jobs and audioChunks
-  const books = await prisma.book.findMany({
-    where: { transcribed: true },
-    include: {
-      jobs: true,
-    },
-    orderBy: { createdAt: "desc" },
-    take: 50,
-  })
+  const books = await db.orm.Book.where({ transcribed: true })
+    .include("jobs")
+    .orderBy(b => b.createdAt.desc())
+    .limit(50)
+    .all()
 
   const bookIds = books.map(b => b.id)
 
@@ -109,9 +106,7 @@ export async function getTranscriptionStats(): Promise<StatsData> {
   }
 
   // Query ALL jobs for pipeline health stats
-  const allJobs = await prisma.job.findMany({
-    orderBy: { createdAt: "desc" },
-  })
+  const allJobs = await db.orm.Job.orderBy(j => j.createdAt.desc()).all()
 
   // --- Overview ---
   const booksTranscribed = books.length

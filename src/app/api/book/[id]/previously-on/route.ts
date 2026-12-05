@@ -1,6 +1,6 @@
 import { generatePrompt } from "@/ai/prompts/helpers"
 import { getBook } from "@/lib/audiobookshelf"
-import { prisma } from "@/lib/prisma"
+import { db } from "@/lib/prisma"
 import { NextRequest, NextResponse } from "next/server"
 
 interface PreviouslyOnRequestBody {
@@ -24,18 +24,11 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     const currentTimeMs = currentTime * 1000
     const tenMinutesAgoMs = currentTimeMs - 10 * 60 * 1000
 
-    const segments = await prisma.transcriptSegment.findMany({
-      where: {
-        bookId,
-        startTime: {
-          gte: tenMinutesAgoMs,
-          lte: currentTimeMs,
-        },
-      },
-      orderBy: {
-        startTime: "asc",
-      },
-    })
+    const segments = await db.orm.TranscriptSegment.where({ bookId })
+      .where(s => s.startTime.gte(tenMinutesAgoMs))
+      .where(s => s.startTime.lte(currentTimeMs))
+      .orderBy(s => s.startTime.asc())
+      .all()
 
     // Combine the transcript text
     const transcriptText = segments.map(segment => segment.text).join(" ")

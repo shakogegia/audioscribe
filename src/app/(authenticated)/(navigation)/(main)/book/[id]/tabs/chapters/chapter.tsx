@@ -2,7 +2,7 @@
 import { Markdown } from "@/components/markdown"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { ChapterSummary, ChapterSummaryStatus } from "@/generated/prisma"
+import { ChapterSummary, ChapterSummaryStatus } from "@/lib/db-types"
 import { formatTime } from "@/lib/format"
 import { SearchResult } from "@/types/api"
 import type { Chapter } from "@/types/audiobookshelf"

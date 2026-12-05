@@ -4,7 +4,7 @@ import { useTranscriptStore } from "@/stores/transcript"
 import { secondsToMilliseconds } from "@/utils/time"
 import axios from "axios"
 import { useCallback, useState } from "react"
-import { TranscriptSegment } from "../../generated/prisma"
+import { TranscriptSegment } from "@/lib/db-types"
 
 interface Response {
   isLoading: boolean

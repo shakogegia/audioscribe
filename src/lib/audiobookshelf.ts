@@ -1,10 +1,10 @@
 import type * as Audiobookshelf from "@/types/audiobookshelf"
-import { Book } from "../../generated/prisma"
 import axios from "axios"
 import { AudioFile, BookBasicInfo, SearchResult } from "../types/api"
 import { load } from "./config"
 import { getBookCacheSize } from "./folders"
-import { prisma } from "./prisma"
+import { isBookReady } from "./db-types"
+import { db } from "./prisma"
 
 type Library = {
   id: string
@@ -65,15 +65,20 @@ export async function getLibraryItems(
   return { books, total: response.data.total, page: response.data.page, limit: response.data.limit }
 }
 
+/** Books with their jobs in pipeline order. */
+function booksWithJobs() {
+  return db.orm.Book.include("jobs", jobs => jobs.orderBy([j => j.sequenceOrder.asc(), j => j.chunkIndex.asc()]))
+}
+
+async function getBooksFromDatabase(ids: string[]) {
+  if (ids.length === 0) return []
+  return booksWithJobs()
+    .where(b => b.id.in(ids))
+    .all()
+}
+
 async function getBookFromDatabase(libraryItemId: string) {
-  const book = await prisma.book.findUnique({
-    where: { id: libraryItemId },
-    include: {
-      jobs: {
-        orderBy: [{ sequenceOrder: "asc" }, { chunkIndex: "asc" }],
-      },
-    },
-  })
+  const book = await booksWithJobs().where({ id: libraryItemId }).first()
   return { book, progress: book?.jobs }
 }
 
@@ -91,18 +96,7 @@ export async function searchBook(libraryId: string, query: string): Promise<Book
 
   const config = await load()
 
-  const books = await prisma.book.findMany({
-    where: {
-      id: {
-        in: response.data.book.map(book => book.libraryItem.id),
-      },
-    },
-    include: {
-      jobs: {
-        orderBy: [{ sequenceOrder: "asc" }, { chunkIndex: "asc" }],
-      },
-    },
-  })
+  const books = await getBooksFromDatabase(response.data.book.map(book => book.libraryItem.id))
 
   const bookMap = new Map(books.map(book => [book.id, book]))
 
@@ -135,18 +129,7 @@ export async function getBatchLibraryItems(libraryItemIds: string[]): Promise<Bo
 
   const config = await load()
 
-  const books = await prisma.book.findMany({
-    where: {
-      id: {
-        in: libraryItemIds,
-      },
-    },
-    include: {
-      jobs: {
-        orderBy: [{ sequenceOrder: "asc" }, { chunkIndex: "asc" }],
-      },
-    },
-  })
+  const books = await getBooksFromDatabase(libraryItemIds)
 
   const bookMap = new Map(books.map(book => [book.id, book]))
 
@@ -255,7 +238,7 @@ export async function getBook(libraryItemId: string): Promise<SearchResult> {
     model: book?.model ?? null,
     progress: progress,
     favorite: book?.favorite ?? false,
-    ready: book?.ready ?? false,
+    ready: isBookReady(book),
   }
 }
 

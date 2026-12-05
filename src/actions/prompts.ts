@@ -1,11 +1,11 @@
 "use server"
 
 import { PromptFormSchema, PromptFormState } from "@/lib/definitions"
-import { prisma } from "@/lib/prisma"
+import { db } from "@/lib/prisma"
 import { revalidatePath } from "next/cache"
 
 export async function getPrompts() {
-  return await prisma.prompt.findMany()
+  return await db.orm.Prompt.all()
 }
 
 export async function updatePrompt(state: PromptFormState, formData: FormData) {
@@ -29,10 +29,7 @@ export async function updatePrompt(state: PromptFormState, formData: FormData) {
 
   const { slug, name, prompt, system } = validatedFields.data
 
-  await prisma.prompt.update({
-    where: { slug },
-    data: { name, prompt, system },
-  })
+  await db.orm.Prompt.where({ slug }).update({ name, prompt, system })
 
   revalidatePath("/authenticated/(navigation)/(prompts)", "layout")
 

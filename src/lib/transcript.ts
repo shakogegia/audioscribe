@@ -1,5 +1,14 @@
-import { prisma } from "@/lib/prisma"
-import { TranscriptSegment } from "../../generated/prisma"
+import { TranscriptSegment } from "@/lib/db-types"
+import { db } from "@/lib/prisma"
+
+/** Segments of a book that lie fully within [startMs, endMs], in playback order. */
+function segmentsBetween(bookId: string, startMs: number, endMs: number) {
+  return db.orm.TranscriptSegment.where({ bookId })
+    .where(s => s.startTime.gte(startMs))
+    .where(s => s.endTime.lte(endMs))
+    .orderBy(s => s.startTime.asc())
+    .all()
+}
 
 export async function getTranscriptByOffset({
   bookId,
@@ -16,15 +25,7 @@ export async function getTranscriptByOffset({
   const startTimeInMilliseconds = timeInMilliseconds - offsetInMilliseconds
   const endTimeInMilliseconds = timeInMilliseconds + offsetInMilliseconds
 
-  const segments = await prisma.transcriptSegment.findMany({
-    where: {
-      bookId,
-      AND: [{ startTime: { gte: startTimeInMilliseconds } }, { endTime: { lte: endTimeInMilliseconds } }],
-    },
-    orderBy: {
-      startTime: "asc",
-    },
-  })
+  const segments = await segmentsBetween(bookId, startTimeInMilliseconds, endTimeInMilliseconds)
 
   return segments
 }
@@ -47,15 +48,7 @@ export async function getTranscriptRangeByTime({
   const startTimeInMilliseconds = timeInMilliseconds - beforeOffsetInMilliseconds
   const endTimeInMilliseconds = timeInMilliseconds + afterOffsetInMilliseconds
 
-  const segments = await prisma.transcriptSegment.findMany({
-    where: {
-      bookId,
-      AND: [{ startTime: { gte: startTimeInMilliseconds } }, { endTime: { lte: endTimeInMilliseconds } }],
-    },
-    orderBy: {
-      startTime: "asc",
-    },
-  })
+  const segments = await segmentsBetween(bookId, startTimeInMilliseconds, endTimeInMilliseconds)
 
   return segments
 }
@@ -72,12 +65,7 @@ export async function getTranscriptByRange({
   const startTimeInMilliseconds = startTime * 1000
   const endTimeInMilliseconds = endTime * 1000
 
-  const segments = await prisma.transcriptSegment.findMany({
-    where: { bookId, startTime: { gte: startTimeInMilliseconds }, endTime: { lte: endTimeInMilliseconds } },
-    orderBy: {
-      startTime: "asc",
-    },
-  })
+  const segments = await segmentsBetween(bookId, startTimeInMilliseconds, endTimeInMilliseconds)
 
   return segments
 }

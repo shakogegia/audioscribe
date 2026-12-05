@@ -1,13 +1,11 @@
 import { getBatchLibraryItems } from "@/lib/audiobookshelf"
-import { prisma } from "@/lib/prisma"
+import { db } from "@/lib/prisma"
 import { BookBasicInfo } from "@/types/api"
 import { NextResponse } from "next/server"
 
 export async function GET(): Promise<NextResponse<BookBasicInfo[]> | NextResponse<{ error: string }>> {
   try {
-    const books = await prisma.book.findMany({
-      where: { audioProcessed: true, downloaded: true, transcribed: true },
-    })
+    const books = await db.orm.Book.where({ audioProcessed: true, downloaded: true, transcribed: true }).all()
     const libraryItemIds = books.map(book => book.id)
 
     if (libraryItemIds.length === 0) {

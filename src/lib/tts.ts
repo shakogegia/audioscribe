@@ -1,6 +1,6 @@
 import { spawn } from "child_process"
 import path from "path"
-import { prisma } from "@/lib/prisma"
+import { db } from "@/lib/prisma"
 
 type TTSOptions = {
   text: string
@@ -9,7 +9,7 @@ type TTSOptions = {
 
 export async function generateTTS({ text, voice }: TTSOptions): Promise<Buffer> {
   if (!voice) {
-    const setting = await prisma.setting.findUnique({ where: { key: "tts.model" } })
+    const setting = await db.orm.Setting.first({ key: "tts.model" })
     voice = setting?.value || "en_US-hfc_female-medium"
   }
   if (!text || !text.trim()) {

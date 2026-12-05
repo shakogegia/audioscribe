@@ -5,7 +5,7 @@ import nextTs from "eslint-config-next/typescript";
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
-  globalIgnores(["node_modules/**", ".next/**", "out/**", "build/**", "next-env.d.ts", "workers/**", "generated/**"]),
+  globalIgnores(["node_modules/**", ".next/**", "out/**", "build/**", "next-env.d.ts", "workers/**", "prisma/contract.d.ts"]),
 ]);
 
 export default eslintConfig;

@@ -1,5 +1,5 @@
 import { getBook } from "@/lib/audiobookshelf"
-import { prisma } from "@/lib/prisma"
+import { db } from "@/lib/prisma"
 import { NextRequest, NextResponse } from "next/server"
 
 export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string; chapterId: string }> }) {
@@ -14,12 +14,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     }
 
     // get chapter summary
-    const chapterSummary = await prisma.chapterSummary.findFirst({
-      where: {
-        bookId: id,
-        chapterId: parseInt(chapterId),
-      },
-    })
+    const chapterSummary = await db.orm.ChapterSummary.where({ bookId: id, chapterId: parseInt(chapterId) }).first()
 
     return NextResponse.json(chapterSummary)
   } catch (error) {

@@ -6,7 +6,7 @@ import { Field, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Textarea } from "@/components/ui/textarea"
 import { cn } from "@/lib/utils"
 import { useActionState } from "react"
-import { type Prompt } from "@/generated/prisma"
+import { type Prompt } from "@/lib/db-types"
 
 type Props = {
   prompts: Prompt[]

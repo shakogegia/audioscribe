@@ -2,7 +2,7 @@
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { forwardRef, memo, Ref, useMemo } from "react"
 import { twMerge } from "tailwind-merge"
-import { TranscriptSegment } from "../../../../../../../../../generated/prisma"
+import { TranscriptSegment } from "@/lib/db-types"
 
 interface TranscriptProps {
   segments: TranscriptSegment[]

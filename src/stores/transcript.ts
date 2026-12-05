@@ -1,5 +1,5 @@
 import { create } from "zustand"
-import { TranscriptSegment } from "../../generated/prisma"
+import { TranscriptSegment } from "@/lib/db-types"
 
 interface TranscriptState {
   segments: TranscriptSegment[]

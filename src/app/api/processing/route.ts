@@ -1,8 +1,8 @@
 import { getBatchLibraryItems } from "@/lib/audiobookshelf"
-import { prisma } from "@/lib/prisma"
+import { db } from "@/lib/prisma"
 import { BookBasicInfo } from "@/types/api"
 import { NextResponse } from "next/server"
-import { JobStatus } from "../../../../generated/prisma"
+import { JobStatus } from "@/lib/db-types"
 
 export type ProcessingResponse = {
   running: BookBasicInfo[]
@@ -12,16 +12,8 @@ export type ProcessingResponse = {
 export async function GET(): Promise<NextResponse<ProcessingResponse> | NextResponse<{ error: string }>> {
   try {
     const [runningJobs, pendingJobs] = await Promise.all([
-      prisma.job.findMany({
-        where: { status: JobStatus.Running },
-        distinct: ["bookId"],
-        select: { bookId: true },
-      }),
-      prisma.job.findMany({
-        where: { status: JobStatus.Pending },
-        distinct: ["bookId"],
-        select: { bookId: true },
-      }),
+      db.orm.Job.where({ status: JobStatus.Running }).select("bookId").distinct("bookId").all(),
+      db.orm.Job.where({ status: JobStatus.Pending }).select("bookId").distinct("bookId").all(),
     ])
 
     const runningIds = runningJobs.map(j => j.bookId)

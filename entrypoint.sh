@@ -3,9 +3,10 @@ set -e
 
 mkdir -p /app/data/sqlite /app/data/chunks
 
-# Database setup
-pnpm db:generate
-pnpm db:push
+# Database setup: convert a database created before Prisma 8 (no-op otherwise),
+# bring the schema up to date, then seed defaults.
+node scripts/upgrade-prisma7-db.mjs
+pnpm db:push --no-interactive
 node scripts/seed.mjs
 
 # Start Python worker in background (-u for unbuffered output)

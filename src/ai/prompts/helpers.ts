@@ -1,5 +1,5 @@
 import { generate } from "@/ai/helpers/generate"
-import { prisma } from "@/lib/prisma"
+import { db } from "@/lib/prisma"
 import handlebars from "handlebars"
 import { getDefaultModel, provider } from "../providers"
 import { AiModel, AiProvider } from "../types/ai"
@@ -15,9 +15,7 @@ type GetPromptResponse = {
 }
 
 export async function getPrompt({ slug, params }: GetPromptParams): Promise<GetPromptResponse> {
-  const prompt = await prisma.prompt.findUnique({
-    where: { slug },
-  })
+  const prompt = await db.orm.Prompt.first({ slug })
 
   if (!prompt) {
     throw new Error("Prompt not found")

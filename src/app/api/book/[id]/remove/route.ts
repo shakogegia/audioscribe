@@ -1,5 +1,5 @@
 import { clearFolder, folders } from "@/lib/folders"
-import { prisma } from "@/lib/prisma"
+import { db } from "@/lib/prisma"
 import { NextRequest, NextResponse } from "next/server"
 
 export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -8,12 +8,14 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
   const folder = await folders.book(id).folder()
   await clearFolder(folder)
 
-  await prisma.transcriptSegment.deleteMany({ where: { bookId: id } })
-  await prisma.job.deleteMany({ where: { bookId: id } })
-  await prisma.audioChunk.deleteMany({ where: { bookId: id } })
-  await prisma.chapterSummary.deleteMany({ where: { bookId: id } })
-  await prisma.bookSetupProgress.deleteMany({ where: { bookId: id } })
-  await prisma.book.delete({ where: { id } })
+  await db.transaction(async tx => {
+    await tx.orm.TranscriptSegment.where({ bookId: id }).deleteAndCount()
+    await tx.orm.Job.where({ bookId: id }).deleteAndCount()
+    await tx.orm.AudioChunk.where({ bookId: id }).deleteAndCount()
+    await tx.orm.ChapterSummary.where({ bookId: id }).deleteAndCount()
+    await tx.orm.BookSetupProgress.where({ bookId: id }).deleteAndCount()
+    await tx.orm.Book.where({ id }).delete()
+  })
 
   return NextResponse.json({ message: "Book removed" })
 }

@@ -1,12 +1,15 @@
 /**
  * Database seed script — runs in production without tsx.
- * Mirrors prisma/seed.ts but uses plain JS with the generated Prisma client.
+ * Mirrors prisma/seed.ts but uses plain JS, reading the emitted contract.
  */
-import { PrismaClient } from "../generated/prisma/client.js"
-import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3"
+import sqlite from "@prisma/orm-sqlite/runtime"
+import { contractFromJson } from "@prisma/orm-sqlite/static"
+import contractJson from "../prisma/contract.json" with { type: "json" }
 
-const adapter = new PrismaBetterSqlite3({ url: process.env.DATABASE_URL })
-const prisma = new PrismaClient({ adapter })
+const db = sqlite({
+  contract: contractFromJson(contractJson),
+  path: (process.env.DATABASE_URL ?? "").replace(/^file:/, ""),
+})
 
 const suggestions = [
   "Summerize the last 10 minutes",
@@ -108,20 +111,18 @@ Transcript:
 
 async function main() {
   // Seed suggestions (skip if already populated)
-  const existingCount = await prisma.chatQuickQuestion.count()
-  if (existingCount === 0) {
-    await prisma.chatQuickQuestion.createMany({
-      data: suggestions.map((question) => ({ question })),
-    })
+  const existing = await db.orm.ChatQuickQuestion.select("id").first()
+  if (!existing) {
+    await db.orm.ChatQuickQuestion.createAndCount(suggestions.map((question) => ({ question })))
     console.log(`[Seed] Created ${suggestions.length} chat suggestions`)
   }
 
   // Seed prompts (upsert — only create if missing)
   let created = 0
   for (const prompt of prompts) {
-    const existing = await prisma.prompt.findUnique({ where: { slug: prompt.slug } })
+    const existing = await db.orm.Prompt.first({ slug: prompt.slug })
     if (!existing) {
-      await prisma.prompt.create({ data: prompt })
+      await db.orm.Prompt.create(prompt)
       created++
     }
   }
@@ -131,9 +132,9 @@ async function main() {
 }
 
 main()
-  .then(() => prisma.$disconnect())
+  .then(() => db.close())
   .catch(async (e) => {
     console.error("[Seed] Error:", e)
-    await prisma.$disconnect()
+    await db.close()
     process.exit(1)
   })

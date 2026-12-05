@@ -2,7 +2,7 @@ import { generatePrompt } from "@/ai/prompts/helpers"
 import { getTranscriptByRange } from "@/lib/transcript"
 import { NextRequest, NextResponse } from "next/server"
 import { getLastPlayedBook, respondWithAudio } from "../../utils"
-import { prisma } from "@/lib/prisma"
+import { db } from "@/lib/prisma"
 
 export async function GET(request: NextRequest) {
   try {
@@ -35,12 +35,7 @@ export async function GET(request: NextRequest) {
 
     let transcript = ""
 
-    const chapterSummary = await prisma.chapterSummary.findFirst({
-      where: {
-        bookId: book.id,
-        chapterId: chapter.id,
-      },
-    })
+    const chapterSummary = await db.orm.ChapterSummary.where({ bookId: book.id, chapterId: chapter.id }).first()
 
     if (chapterSummary) {
       transcript = chapterSummary.summary
