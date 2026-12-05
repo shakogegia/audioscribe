@@ -1,9 +1,9 @@
 import { generatePrompt } from "@/ai/prompts/helpers"
 import { getDefaultModel } from "@/ai/providers"
-import { ChapterSummaryStatus } from "@/generated/prisma"
+import { ChapterSummaryStatus } from "@/lib/db-types"
 import { getBook } from "@/lib/audiobookshelf"
 import { getTranscriptByRange } from "@/lib/transcript"
-import { prisma } from "@/lib/prisma"
+import { db } from "@/lib/prisma"
 import { NextRequest, NextResponse } from "next/server"
 
 async function generateChapterSummary(
@@ -14,9 +14,9 @@ async function generateChapterSummary(
   chapterEnd: number
 ) {
   try {
-    await prisma.chapterSummary.updateMany({
-      where: { bookId, chapterId },
-      data: { status: ChapterSummaryStatus.Running, model },
+    await db.orm.ChapterSummary.where({ bookId, chapterId }).updateAndCount({
+      status: ChapterSummaryStatus.Running,
+      model,
     })
 
     const transcripts = await getTranscriptByRange({ bookId, startTime: chapterStart, endTime: chapterEnd })
@@ -24,15 +24,13 @@ async function generateChapterSummary(
 
     const summary = await generatePrompt({ slug: "chapter-summary", params: { transcript } })
 
-    await prisma.chapterSummary.updateMany({
-      where: { bookId, chapterId },
-      data: { status: ChapterSummaryStatus.Completed, summary, model },
+    await db.orm.ChapterSummary.where({ bookId, chapterId }).updateAndCount({
+      status: ChapterSummaryStatus.Completed,
+      summary,
+      model,
     })
   } catch {
-    await prisma.chapterSummary.updateMany({
-      where: { bookId, chapterId },
-      data: { status: ChapterSummaryStatus.Failed },
-    })
+    await db.orm.ChapterSummary.where({ bookId, chapterId }).updateAndCount({ status: ChapterSummaryStatus.Failed })
   }
 }
 
@@ -49,22 +47,15 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     }
 
     // delete existing chapter summary
-    await prisma.chapterSummary.deleteMany({
-      where: {
-        bookId: id,
-        chapterId: parseInt(chapterId),
-      },
-    })
+    await db.orm.ChapterSummary.where({ bookId: id, chapterId: parseInt(chapterId) }).deleteAndCount()
 
     // add new chapter summary
-    await prisma.chapterSummary.create({
-      data: {
-        bookId: book.id,
-        chapterId: parseInt(chapterId),
-        model,
-        summary: "",
-        status: ChapterSummaryStatus.Pending,
-      },
+    await db.orm.ChapterSummary.create({
+      bookId: book.id,
+      chapterId: parseInt(chapterId),
+      model,
+      summary: "",
+      status: ChapterSummaryStatus.Pending,
     })
 
     // Generate summary in the background

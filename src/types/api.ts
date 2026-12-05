@@ -1,5 +1,5 @@
 import type * as Audiobookshelf from "@/types/audiobookshelf"
-import { Job } from "../../generated/prisma"
+import { Job } from "@/lib/db-types"
 
 export interface SearchResult {
   id: string

@@ -104,6 +104,8 @@ pnpm db:push
 pnpm db:seed
 ```
 
+A database created before the Prisma 8 upgrade needs a one-time conversion first: `pnpm db:upgrade-prisma7` (the Docker image does this on start and keeps the old file as `store.db.prisma7-backup`).
+
 #### Run
 
 Development starts the Next.js app and the Python worker together:

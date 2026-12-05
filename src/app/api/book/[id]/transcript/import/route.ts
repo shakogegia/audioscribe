@@ -1,7 +1,7 @@
 import { getBook } from "@/lib/audiobookshelf"
 import { NextRequest, NextResponse } from "next/server"
-import { Prisma, TranscriptSegment } from "../../../../../../../generated/prisma"
-import { prisma } from "@/lib/prisma"
+import { TranscriptSegment } from "@/lib/db-types"
+import { db } from "@/lib/prisma"
 
 export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
@@ -17,19 +17,16 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     const model = segments[0].model
 
     // Upsert book record
-    const existingBook = await prisma.book.findUnique({ where: { id: book.id } })
+    const existingBook = await db.orm.Book.first({ id: book.id })
     if (!existingBook) {
-      await prisma.book.create({ data: { id: book.id, model } })
+      await db.orm.Book.create({ id: book.id, model })
     }
 
     // Reset book status flags
-    await prisma.book.update({
-      where: { id: book.id },
-      data: { audioProcessed: false, transcribed: false, downloaded: false },
-    })
+    await db.orm.Book.where({ id: book.id }).update({ audioProcessed: false, transcribed: false, downloaded: false })
 
     // Create transcript segments
-    const transcriptSegments: Prisma.TranscriptSegmentUncheckedCreateInput[] = segments.map(segment => ({
+    const transcriptSegments = segments.map(segment => ({
       bookId: book.id,
       model: segment.model,
       fileIno: segment.fileIno,
@@ -37,14 +34,13 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       startTime: segment.startTime,
       endTime: segment.endTime,
     }))
-    await prisma.transcriptSegment.deleteMany({ where: { bookId: book.id } })
-    await prisma.transcriptSegment.createMany({ data: transcriptSegments })
+    await db.transaction(async tx => {
+      await tx.orm.TranscriptSegment.where({ bookId: book.id }).deleteAndCount()
+      await tx.orm.TranscriptSegment.createAndCount(transcriptSegments)
+    })
 
     // Mark as transcribed
-    await prisma.book.update({
-      where: { id: book.id },
-      data: { transcribed: true, audioProcessed: true },
-    })
+    await db.orm.Book.where({ id: book.id }).update({ transcribed: true, audioProcessed: true })
 
     return NextResponse.json({ segments })
   } catch (error) {

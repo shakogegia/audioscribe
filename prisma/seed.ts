@@ -1,5 +1,4 @@
-import { prisma } from "@/lib/prisma"
-import { Prisma } from "../generated/prisma"
+import { db } from "@/lib/prisma"
 
 async function main() {
   const suggestions = [
@@ -13,13 +12,9 @@ async function main() {
     "What's the significance of this scene?",
   ]
 
-  await prisma.chatQuickQuestion.createMany({
-    data: suggestions.map(suggestion => ({
-      question: suggestion,
-    })),
-  })
+  await db.orm.ChatQuickQuestion.createAndCount(suggestions.map(suggestion => ({ question: suggestion })))
 
-  const prompts: Prisma.PromptCreateManyInput[] = [
+  const prompts = [
     {
       slug: "ios-chapter-summary",
       description:
@@ -123,23 +118,19 @@ Transcript:
   ]
 
   for (const prompt of prompts) {
-    const existingPrompt = await prisma.prompt.findUnique({
-      where: { slug: prompt.slug },
-    })
+    const existingPrompt = await db.orm.Prompt.first({ slug: prompt.slug })
     if (!existingPrompt) {
-      await prisma.prompt.create({
-        data: prompt,
-      })
+      await db.orm.Prompt.create(prompt)
     }
   }
 }
 
 main()
   .then(async () => {
-    await prisma.$disconnect()
+    await db.close()
   })
   .catch(async e => {
     console.error(e)
-    await prisma.$disconnect()
+    await db.close()
     process.exit(1)
   })

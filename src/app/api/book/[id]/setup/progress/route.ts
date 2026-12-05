@@ -1,15 +1,14 @@
-import { prisma } from "@/lib/prisma"
+import { db } from "@/lib/prisma"
 import { NextRequest, NextResponse } from "next/server"
-import { JobStatus } from "../../../../../../../generated/prisma"
+import { JobStatus } from "@/lib/db-types"
 
 export async function GET(_request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id: bookId } = await params
 
-    const jobs = await prisma.job.findMany({
-      where: { bookId },
-      orderBy: [{ sequenceOrder: "asc" }, { chunkIndex: "asc" }],
-    })
+    const jobs = await db.orm.Job.where({ bookId })
+      .orderBy([j => j.sequenceOrder.asc(), j => j.chunkIndex.asc()])
+      .all()
 
     if (!jobs.length) {
       return NextResponse.json({ stages: [], currentStage: null })
@@ -72,13 +71,13 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
     const allPending = jobs.length > 0 && jobs.every(j => j.status === JobStatus.Pending)
     let queued = false
     if (allPending) {
-      const runningJob = await prisma.job.findFirst({
-        where: { status: JobStatus.Running, bookId: { not: bookId } },
-      })
+      const runningJob = await db.orm.Job.where({ status: JobStatus.Running })
+        .where(j => j.bookId.neq(bookId))
+        .first()
       queued = !!runningJob
     }
 
-    const book = await prisma.book.findUnique({ where: { id: bookId } })
+    const book = await db.orm.Book.first({ id: bookId })
 
     return NextResponse.json({ stages, currentStage, book, queued })
   } catch (error) {

@@ -1,13 +1,11 @@
-import { prisma } from "@/lib/prisma"
+import { db } from "@/lib/prisma"
 import { NextRequest, NextResponse } from "next/server"
 
 export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id: bookId } = await params
 
-    const segments = await prisma.transcriptSegment.findMany({
-      where: { bookId },
-    })
+    const segments = await db.orm.TranscriptSegment.where({ bookId }).all()
 
     return NextResponse.json({ segments: segments })
   } catch (error) {

@@ -1,4 +1,4 @@
-import { prisma } from "@/lib/prisma"
+import { db } from "@/lib/prisma"
 import { NextRequest, NextResponse } from "next/server"
 
 const DEFAULTS: Record<string, string> = {
@@ -11,7 +11,7 @@ const DEFAULTS: Record<string, string> = {
 
 export async function GET() {
   try {
-    const settings = await prisma.setting.findMany()
+    const settings = await db.orm.Setting.all()
     const result: Record<string, string> = { ...DEFAULTS }
     for (const s of settings) {
       result[s.key] = s.value
@@ -29,10 +29,10 @@ export async function PUT(request: NextRequest) {
 
     for (const [key, value] of Object.entries(body)) {
       if (!(key in DEFAULTS)) continue
-      await prisma.setting.upsert({
-        where: { key },
-        update: { value: String(value) },
+      await db.orm.Setting.upsert({
         create: { key, value: String(value) },
+        update: { value: String(value) },
+        conflictOn: { key },
       })
     }
 

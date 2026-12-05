@@ -1,5 +1,5 @@
 import { load } from "@/lib/config"
-import { prisma } from "@/lib/prisma"
+import { db } from "@/lib/prisma"
 import { redirect } from "next/navigation"
 
 export const dynamic = "force-dynamic"
@@ -21,7 +21,7 @@ export default async function MainLayout({ children }: Props) {
     return redirect("/setup/llm")
   }
 
-  const modelSetting = await prisma.setting.findUnique({ where: { key: "ai.model" } })
+  const modelSetting = await db.orm.Setting.first({ key: "ai.model" })
   if (!modelSetting) {
     return redirect("/setup/llm")
   }

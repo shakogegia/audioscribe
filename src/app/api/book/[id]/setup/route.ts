@@ -1,6 +1,6 @@
-import { prisma } from "@/lib/prisma"
+import { db } from "@/lib/prisma"
 import { NextRequest, NextResponse } from "next/server"
-import { JobStatus, JobType } from "../../../../../../generated/prisma"
+import { type Book, JobStatus, JobType } from "@/lib/db-types"
 
 const STAGE_ORDER: { type: JobType; sequenceOrder: number }[] = [
   { type: JobType.Download, sequenceOrder: 0 },
@@ -8,7 +8,9 @@ const STAGE_ORDER: { type: JobType; sequenceOrder: number }[] = [
   // Transcribe jobs (sequenceOrder 2) are created dynamically by PrepareAudio
 ]
 
-const TYPE_FLAG: Record<string, string> = {
+type StageFlag = keyof Pick<Book, "downloaded" | "audioProcessed" | "transcribed">
+
+const TYPE_FLAG: Record<JobType, StageFlag> = {
   Download: "downloaded",
   PrepareAudio: "audioProcessed",
   Transcribe: "transcribed",
@@ -21,7 +23,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     const { model: explicitModel, retry } = body as { model?: string; retry?: boolean }
 
     // Use explicit model or fall back to configured default
-    const modelSetting = await prisma.setting.findUnique({ where: { key: "transcription.whisperModel" } })
+    const modelSetting = await db.orm.Setting.first({ key: "transcription.whisperModel" })
     const model = explicitModel || modelSetting?.value || "tiny.en"
 
     if (!model) {
@@ -29,54 +31,55 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     }
 
     // Ensure book exists in DB
-    const existingBook = await prisma.book.findUnique({ where: { id: bookId } })
+    const existingBook = await db.orm.Book.first({ id: bookId })
     if (!existingBook) {
-      await prisma.book.create({ data: { id: bookId, model } })
+      await db.orm.Book.create({ id: bookId, model })
     }
 
     let stagesToRun = STAGE_ORDER
 
     if (retry) {
       // Find completed jobs and skip those stages
-      const completedJobs = await prisma.job.findMany({
-        where: { bookId, status: JobStatus.Completed },
-        select: { type: true },
-      })
+      const completedJobs = await db.orm.Job.where({ bookId, status: JobStatus.Completed }).select("type").all()
       const completedTypes = new Set(completedJobs.map(j => j.type))
 
       stagesToRun = STAGE_ORDER.filter(s => !completedTypes.has(s.type))
 
       // Reset flags for stages we're re-running
-      const resetData: Record<string, boolean> = {}
+      const resetData: Partial<Record<StageFlag, boolean>> = {}
       for (const stage of stagesToRun) {
-        const flag = TYPE_FLAG[stage.type]
-        if (flag) resetData[flag] = false
+        resetData[TYPE_FLAG[stage.type]] = false
       }
-      await prisma.book.update({ where: { id: bookId }, data: { ...resetData, model, setup: false } })
+      await db.orm.Book.where({ id: bookId }).update({ ...resetData, model, setup: false })
 
       // Delete failed/pending jobs for stages we're re-running
-      await prisma.job.deleteMany({
-        where: { bookId, type: { in: stagesToRun.map(s => s.type) }, status: { not: JobStatus.Completed } },
-      })
+      const stageTypes = stagesToRun.map(s => s.type)
+      if (stageTypes.length > 0) {
+        await db.orm.Job.where({ bookId })
+          .where(j => j.type.in(stageTypes))
+          .where(j => j.status.neq(JobStatus.Completed))
+          .deleteAndCount()
+      }
     } else {
       // Fresh setup — reset everything
-      await prisma.book.update({
-        where: { id: bookId },
-        data: { downloaded: false, audioProcessed: false, transcribed: false, model, setup: false },
+      await db.orm.Book.where({ id: bookId }).update({
+        downloaded: false,
+        audioProcessed: false,
+        transcribed: false,
+        model,
+        setup: false,
       })
-      await prisma.job.deleteMany({ where: { bookId } })
-      await prisma.audioChunk.deleteMany({ where: { bookId } })
+      await db.orm.Job.where({ bookId }).deleteAndCount()
+      await db.orm.AudioChunk.where({ bookId }).deleteAndCount()
     }
 
     // Create job rows for each stage
     for (const stage of stagesToRun) {
-      await prisma.job.create({
-        data: {
-          bookId,
-          type: stage.type,
-          sequenceOrder: stage.sequenceOrder,
-          metadata: JSON.stringify({ model }),
-        },
+      await db.orm.Job.create({
+        bookId,
+        type: stage.type,
+        sequenceOrder: stage.sequenceOrder,
+        metadata: JSON.stringify({ model }),
       })
     }
 

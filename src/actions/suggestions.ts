@@ -1,36 +1,33 @@
 "use server"
 
-import { prisma } from "@/lib/prisma"
-import { ChatQuickQuestion } from "../../generated/prisma"
+import { db } from "@/lib/prisma"
+import { ChatQuickQuestion } from "@/lib/db-types"
 import { revalidatePath } from "next/cache"
 
 export async function getSuggestions() {
-  return await prisma.chatQuickQuestion.findMany()
+  return await db.orm.ChatQuickQuestion.all()
 }
 
 export async function deleteSuggestion(id: string) {
-  return await prisma.chatQuickQuestion.delete({
-    where: { id },
-  })
+  return await db.orm.ChatQuickQuestion.where({ id }).delete()
 }
 
 export async function createSuggestion(question: string) {
-  return await prisma.chatQuickQuestion.create({
-    data: { question },
-  })
+  return await db.orm.ChatQuickQuestion.create({ question })
 }
 
 export async function updateSuggestion(id: string, question: string) {
-  return await prisma.chatQuickQuestion.update({
-    where: { id },
-    data: { question },
-  })
+  return await db.orm.ChatQuickQuestion.where({ id }).update({ question })
 }
 
 export async function updateSuggestions(suggestions: ChatQuickQuestion[]) {
-  await prisma.chatQuickQuestion.deleteMany()
-  await prisma.chatQuickQuestion.createMany({
-    data: suggestions.map(suggestion => suggestion),
+  await db.transaction(async tx => {
+    await tx.orm.ChatQuickQuestion.where(q => q.id.isNotNull()).deleteAndCount()
+    if (suggestions.length > 0) {
+      await tx.orm.ChatQuickQuestion.createAndCount(
+        suggestions.map(({ id, question, createdAt, updatedAt }) => ({ id, question, createdAt, updatedAt }))
+      )
+    }
   })
   await revalidatePath("/authenticated/(navigation)/(config)", "layout")
 }

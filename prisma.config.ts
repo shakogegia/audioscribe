@@ -1,13 +1,15 @@
 import "dotenv/config"
-import { defineConfig, env } from "prisma/config"
+import { defineConfig as ormConfig } from "@prisma/orm-sqlite/config"
+import { definePrismaConfig } from "prisma/config"
 
-export default defineConfig({
-  schema: "prisma/schema.prisma",
-  migrations: {
-    path: "prisma/migrations",
-    seed: "tsx prisma/seed.ts",
-  },
-  datasource: {
-    url: env("DATABASE_URL"),
-  },
+export default definePrismaConfig({
+  orm: ormConfig({
+    contract: "./prisma/contract.prisma",
+    db: {
+      connection: process.env["DATABASE_URL"]!,
+    },
+    migrations: {
+      dir: "./prisma/migrations",
+    },
+  }),
 })

@@ -19,7 +19,7 @@ import { AudioLinesIcon, FileDownIcon, FileUpIcon, InfoIcon, Loader2, TrashIcon 
 import { useRouter } from "next/navigation"
 import { useState } from "react"
 import { toast } from "sonner"
-import { TranscriptSegment } from "../../../generated/prisma"
+import { TranscriptSegment } from "@/lib/db-types"
 
 type BookOptionsProps = {
   title?: string

@@ -1,5 +1,5 @@
 import { clearFolder, folders } from "@/lib/folders"
-import { prisma } from "@/lib/prisma"
+import { db } from "@/lib/prisma"
 import { NextResponse } from "next/server"
 
 export async function DELETE() {
@@ -8,12 +8,12 @@ export async function DELETE() {
     const results = await clearFolder(directory)
 
     // clear all data from the database (child tables first due to foreign keys)
-    await prisma.chapterSummary.deleteMany({})
-    await prisma.transcriptSegment.deleteMany({})
-    await prisma.bookSetupProgress.deleteMany({})
-    await prisma.audioChunk.deleteMany({})
-    await prisma.job.deleteMany({})
-    await prisma.book.deleteMany({})
+    await db.orm.ChapterSummary.where(r => r.id.isNotNull()).deleteAndCount()
+    await db.orm.TranscriptSegment.where(r => r.id.isNotNull()).deleteAndCount()
+    await db.orm.BookSetupProgress.where(r => r.id.isNotNull()).deleteAndCount()
+    await db.orm.AudioChunk.where(r => r.id.isNotNull()).deleteAndCount()
+    await db.orm.Job.where(r => r.id.isNotNull()).deleteAndCount()
+    await db.orm.Book.where(r => r.id.isNotNull()).deleteAndCount()
 
     return NextResponse.json(
       {

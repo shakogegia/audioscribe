@@ -3,6 +3,9 @@ import time
 import hashlib
 from scripts.lib.config import get_db
 
+# Timestamps are written as ISO 8601 UTC text (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')), the form
+# Prisma 8 reads and writes, so string comparisons and ORDER BY on them stay correct.
+
 
 def get_next_pending_job():
     """Get the next pending job, processing one book at a time.
@@ -59,7 +62,7 @@ def claim_job(job_id: str):
     db = get_db()
     try:
         db.execute(
-            "UPDATE Job SET status = 'Running', startedAt = datetime('now'), updatedAt = datetime('now') WHERE id = ?",
+            "UPDATE Job SET status = 'Running', startedAt = strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), updatedAt = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?",
             (job_id,),
         )
         db.commit()
@@ -72,7 +75,7 @@ def update_job_progress(job_id: str, progress: float):
     db = get_db()
     try:
         db.execute(
-            "UPDATE Job SET progress = ?, updatedAt = datetime('now') WHERE id = ?",
+            "UPDATE Job SET progress = ?, updatedAt = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?",
             (min(progress, 100.0), job_id),
         )
         db.commit()
@@ -85,7 +88,7 @@ def update_job_metadata(job_id: str, metadata: str):
     db = get_db()
     try:
         db.execute(
-            "UPDATE Job SET metadata = ?, updatedAt = datetime('now') WHERE id = ?",
+            "UPDATE Job SET metadata = ?, updatedAt = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?",
             (metadata, job_id),
         )
         db.commit()
@@ -98,7 +101,7 @@ def complete_job(job_id: str):
     db = get_db()
     try:
         db.execute(
-            "UPDATE Job SET status = 'Completed', progress = 100, completedAt = datetime('now'), updatedAt = datetime('now') WHERE id = ?",
+            "UPDATE Job SET status = 'Completed', progress = 100, completedAt = strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), updatedAt = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?",
             (job_id,),
         )
         db.commit()
@@ -114,12 +117,12 @@ def fail_job(job_id: str, error: str):
         attempts = row["attempts"] + 1
         if attempts < row["maxAttempts"]:
             db.execute(
-                "UPDATE Job SET status = 'Pending', attempts = ?, error = ?, progress = 0, updatedAt = datetime('now') WHERE id = ?",
+                "UPDATE Job SET status = 'Pending', attempts = ?, error = ?, progress = 0, updatedAt = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?",
                 (attempts, error, job_id),
             )
         else:
             db.execute(
-                "UPDATE Job SET status = 'Failed', attempts = ?, error = ?, completedAt = datetime('now'), updatedAt = datetime('now') WHERE id = ?",
+                "UPDATE Job SET status = 'Failed', attempts = ?, error = ?, completedAt = strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), updatedAt = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?",
                 (attempts, error, job_id),
             )
         db.commit()
@@ -132,9 +135,9 @@ def recover_stale_jobs(timeout_minutes: int = 5):
     db = get_db()
     try:
         db.execute(
-            """UPDATE Job SET status = 'Pending', progress = 0, updatedAt = datetime('now')
+            """UPDATE Job SET status = 'Pending', progress = 0, updatedAt = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
                WHERE status = 'Running'
-               AND startedAt < datetime('now', ? || ' minutes')""",
+               AND startedAt < strftime('%Y-%m-%dT%H:%M:%fZ', 'now', ? || ' minutes')""",
             (f"-{timeout_minutes}",),
         )
         db.commit()
@@ -147,7 +150,7 @@ def update_book_flag(book_id: str, flag: str, value: bool):
     db = get_db()
     try:
         db.execute(
-            f"UPDATE Book SET {flag} = ?, updatedAt = datetime('now') WHERE id = ?",
+            f"UPDATE Book SET {flag} = ?, updatedAt = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?",
             (value, book_id),
         )
         db.commit()
@@ -160,7 +163,7 @@ def mark_book_setup_complete(book_id: str):
     db = get_db()
     try:
         db.execute(
-            "UPDATE Book SET setup = 1, updatedAt = datetime('now') WHERE id = ?",
+            "UPDATE Book SET setup = 1, updatedAt = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?",
             (book_id,),
         )
         db.commit()
@@ -202,7 +205,7 @@ def save_transcript_segments(book_id: str, model: str, segments: list[dict]):
     try:
         db.executemany(
             """INSERT INTO TranscriptSegment (bookId, fileIno, model, text, startTime, endTime, createdAt, updatedAt)
-               VALUES (?, 'ino', ?, ?, ?, ?, datetime('now'), datetime('now'))""",
+               VALUES (?, 'ino', ?, ?, ?, ?, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))""",
             [(book_id, model, seg["text"], seg["startTime"], seg["endTime"]) for seg in segments],
         )
         db.commit()
@@ -231,7 +234,7 @@ def create_transcribe_jobs(book_id: str, model: str, total_chunks: int):
             job_id = hashlib.sha256(f"{book_id}-transcribe-{i}-{time.time()}".encode()).hexdigest()[:25]
             db.execute(
                 """INSERT INTO Job (id, bookId, type, status, sequenceOrder, chunkIndex, totalChunks, metadata, updatedAt)
-                   VALUES (?, ?, 'Transcribe', 'Pending', 2, ?, ?, ?, datetime('now'))""",
+                   VALUES (?, ?, 'Transcribe', 'Pending', 2, ?, ?, ?, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))""",
                 (job_id, book_id, i, total_chunks, json.dumps({"model": model})),
             )
         db.commit()

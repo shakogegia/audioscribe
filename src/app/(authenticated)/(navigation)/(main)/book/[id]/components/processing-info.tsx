@@ -18,7 +18,7 @@ import { toast } from "sonner"
 import useSWR from "swr"
 import { twMerge } from "tailwind-merge"
 import { Progress } from "@/components/ui/progress"
-import { Book } from "../../../../../../../../generated/prisma"
+import { Book } from "@/lib/db-types"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 
 type ProcessingInfoProps = {

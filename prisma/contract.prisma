@@ -1,0 +1,192 @@
+// use prisma-8
+
+// Table, column, index and foreign key names are mapped to the names Prisma 7
+// created, so databases set up before Prisma 8 keep their tables and data.
+// The Python worker (scripts/lib/db.py) reads and writes these tables directly.
+
+model Book {
+  id       String  @id @onCreate(cuid(2))
+  favorite Boolean @default(false)
+
+  model String?
+  setup Boolean @default(false)
+
+  downloaded     Boolean @default(false)
+  audioProcessed Boolean @default(false)
+  transcribed    Boolean @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @onCreate(now()) @onUpdate(now())
+
+  // relations
+  transcriptSegment TranscriptSegment[]
+  bookSetupProgress BookSetupProgress[]
+  chapterSummaries  ChapterSummary[]
+  jobs              Job[]
+  audioChunks       AudioChunk[]
+
+  @@map("Book")
+}
+
+model TranscriptSegment {
+  id        Int      @id @default(autoincrement())
+  bookId    String
+  fileIno   String
+  model     String
+  text      String
+  startTime Int
+  endTime   Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @onCreate(now()) @onUpdate(now())
+
+  book Book @relation(fields: [bookId], references: [id], onDelete: Restrict, onUpdate: Cascade, map: "TranscriptSegment_bookId_fkey")
+
+  @@index([bookId], map: "TranscriptSegment_bookId_idx")
+  @@map("TranscriptSegment")
+}
+
+model BookSetupProgress {
+  id       String          @id @onCreate(cuid(2))
+  bookId   String
+  stage    BookSetupStage
+  status   BookSetupStatus @default(Pending)
+  progress Float           @default(0)
+  error    String?
+
+  startedAt   DateTime?
+  completedAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @onCreate(now()) @onUpdate(now())
+
+  book Book @relation(fields: [bookId], references: [id], onDelete: Restrict, onUpdate: Cascade, map: "BookSetupProgress_bookId_fkey")
+
+  @@unique([bookId, stage], map: "BookSetupProgress_bookId_stage_key")
+  @@index([bookId], map: "BookSetupProgress_bookId_idx")
+  @@map("BookSetupProgress")
+}
+
+enum BookSetupStage {
+  @@type("sqlite/text@1")
+  Download     = "Download"
+  PrepareAudio = "PrepareAudio"
+  Transcribe   = "Transcribe"
+}
+
+enum BookSetupStatus {
+  @@type("sqlite/text@1")
+  Pending   = "Pending"
+  Running   = "Running"
+  Completed = "Completed"
+  Failed    = "Failed"
+}
+
+enum JobType {
+  @@type("sqlite/text@1")
+  Download     = "Download"
+  PrepareAudio = "PrepareAudio"
+  Transcribe   = "Transcribe"
+}
+
+enum JobStatus {
+  @@type("sqlite/text@1")
+  Pending   = "Pending"
+  Running   = "Running"
+  Completed = "Completed"
+  Failed    = "Failed"
+}
+
+model Job {
+  id            String    @id @onCreate(cuid(2))
+  bookId        String
+  type          JobType
+  status        JobStatus @default(Pending)
+  progress      Float     @default(0)
+  error         String?
+  metadata      String?
+  chunkIndex    Int?
+  totalChunks   Int?
+  sequenceOrder Int       @default(0)
+  attempts      Int       @default(0)
+  maxAttempts   Int       @default(2)
+  createdAt     DateTime  @default(now())
+  startedAt     DateTime?
+  completedAt   DateTime?
+  updatedAt     DateTime  @onCreate(now()) @onUpdate(now())
+
+  book Book @relation(fields: [bookId], references: [id], onDelete: Restrict, onUpdate: Cascade, map: "Job_bookId_fkey")
+
+  @@index([bookId], map: "Job_bookId_idx")
+  @@index([status, sequenceOrder], map: "Job_status_sequenceOrder_idx")
+  @@map("Job")
+}
+
+model AudioChunk {
+  id         String @id @onCreate(cuid(2))
+  bookId     String
+  chunkIndex Int
+  filePath   String
+  startTime  Float
+  endTime    Float
+  duration   Float
+
+  book Book @relation(fields: [bookId], references: [id], onDelete: Restrict, onUpdate: Cascade, map: "AudioChunk_bookId_fkey")
+
+  @@unique([bookId, chunkIndex], map: "AudioChunk_bookId_chunkIndex_key")
+  @@index([bookId], map: "AudioChunk_bookId_idx")
+  @@map("AudioChunk")
+}
+
+model Setting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @onCreate(now()) @onUpdate(now())
+
+  @@map("Setting")
+}
+
+model ChatQuickQuestion {
+  id        String   @id @onCreate(cuid(2))
+  question  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @onCreate(now()) @onUpdate(now())
+
+  @@map("ChatQuickQuestion")
+}
+
+model Prompt {
+  id          String   @id @onCreate(cuid(2))
+  slug        String   @unique(map: "Prompt_slug_key")
+  description String
+  name        String
+  prompt      String
+  system      String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @onCreate(now()) @onUpdate(now())
+
+  @@map("Prompt")
+}
+
+model ChapterSummary {
+  id        String               @id @onCreate(cuid(2))
+  bookId    String
+  chapterId Int
+  summary   String
+  model     String
+  status    ChapterSummaryStatus @default(Pending)
+  createdAt DateTime             @default(now())
+  updatedAt DateTime             @onCreate(now()) @onUpdate(now())
+
+  book Book @relation(fields: [bookId], references: [id], onDelete: Restrict, onUpdate: Cascade, map: "ChapterSummary_bookId_fkey")
+
+  @@index([bookId], map: "ChapterSummary_bookId_idx")
+  @@map("ChapterSummary")
+}
+
+enum ChapterSummaryStatus {
+  @@type("sqlite/text@1")
+  Pending   = "Pending"
+  Running   = "Running"
+  Completed = "Completed"
+  Failed    = "Failed"
+}

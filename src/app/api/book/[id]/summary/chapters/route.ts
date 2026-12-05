@@ -1,5 +1,5 @@
 import { getBook } from "@/lib/audiobookshelf"
-import { prisma } from "@/lib/prisma"
+import { db } from "@/lib/prisma"
 import { NextRequest, NextResponse } from "next/server"
 
 export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -7,9 +7,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
 
   const book = await getBook(id)
 
-  const chapterSummaries = await prisma.chapterSummary.findMany({
-    where: { bookId: book.id },
-  })
+  const chapterSummaries = await db.orm.ChapterSummary.where({ bookId: book.id }).all()
 
   return NextResponse.json(chapterSummaries)
 }
