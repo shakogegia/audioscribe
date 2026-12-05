@@ -57,5 +57,6 @@ Single Next.js app with colocated frontend and backend. A Python worker runs as 
 ## Conventions
 
 - Package manager: **pnpm** (not npm/yarn)
+- TypeScript 7 (native) for the app/`next build`; `.pnpmfile.cjs` gives the ESLint toolchain (typescript-eslint, eslint-config-next) a private TS 6 because typescript-eslint doesn't support TS 7.0 yet. Remove the shim once it does.
 - Docker: single `Dockerfile` at root, no docker-compose. Use `Makefile` targets.
 - Conductor workspaces: scripts in `.conductor/` (env.sh, setup.sh, run.sh, archive.sh)

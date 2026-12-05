@@ -1,8 +1,8 @@
 # Stage 1: Install Node dependencies
 FROM node:24-slim AS deps
 WORKDIR /app
-COPY package.json pnpm-lock.yaml .npmrc ./
-RUN corepack enable && corepack prepare pnpm@latest --activate
+COPY package.json pnpm-lock.yaml .npmrc .pnpmfile.cjs ./
+RUN npm install -g corepack@latest && corepack enable
 RUN pnpm install --frozen-lockfile
 
 # Stage 2: Build Next.js application
@@ -20,7 +20,7 @@ RUN pnpm prune --prod
 FROM node:24-slim AS runtime
 WORKDIR /app
 
-RUN corepack enable && corepack prepare pnpm@latest --activate
+RUN npm install -g corepack@latest && corepack enable
 
 # Install runtime dependencies + Python with pip
 RUN apt-get update && apt-get install -y \
@@ -41,6 +41,7 @@ RUN pip3 install --no-cache-dir --break-system-packages \
 COPY --from=build /app/.next ./.next
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/package.json ./
+RUN corepack install
 COPY --from=build /app/public ./public
 
 # Copy runtime source files
