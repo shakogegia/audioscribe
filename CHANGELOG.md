@@ -1,5 +1,44 @@
 # Changelog
 
+# [0.16.0](https://github.com/shakogegia/audioscribe/compare/0.15.0...0.16.0) (2026-12-06)
+
+### Bug Fixes
+
+* add timeout to transcription to prevent hanging on last chunk ([dbf1cc8](https://github.com/shakogegia/audioscribe/commit/dbf1cc8314f235ee2169c785a744154fd89df927))
+* **ci:** set up QEMU so the arm64 image can build ([3fb8c81](https://github.com/shakogegia/audioscribe/commit/3fb8c810001ddb61134f8eb72fd9ed810ea664c8))
+* deduplicate book IDs in /processing API to prevent duplicate entries ([f199f5e](https://github.com/shakogegia/audioscribe/commit/f199f5efd99390566e335937e349b460d977493a))
+* **dialog:** improve error handling and user feedback in book setup process ([abf80a6](https://github.com/shakogegia/audioscribe/commit/abf80a6cf5aaa4fb6ff79f717aa05585828d1df5))
+* **shortcuts:** adjust grid layout for shortcut cards ([166c331](https://github.com/shakogegia/audioscribe/commit/166c33135f1c2289f2096f2edaee9e53c22b43e6))
+* **shortcuts:** update iCloud shortcut URL for chapter summarization feature ([94712a2](https://github.com/shakogegia/audioscribe/commit/94712a223a57e7d6299b200384f42af6ad9845a3))
+* **stats:** friendly duration format and font-mono for numbers ([0646b5e](https://github.com/shakogegia/audioscribe/commit/0646b5ec91f880ec5e9a277d7556d5e660e0f73f))
+* **stats:** improve chart layout and visual polish ([efdb409](https://github.com/shakogegia/audioscribe/commit/efdb409790aded534177005ad194bd5d5dc4478b))
+* **stats:** use Audiobookshelf duration instead of AudioChunk.duration ([7d1ef5c](https://github.com/shakogegia/audioscribe/commit/7d1ef5c3be3ce1ca570d6a742dcd386f91653559))
+* **stats:** widen activity chart tooltip to prevent label/value overlap ([3016aae](https://github.com/shakogegia/audioscribe/commit/3016aae4e51f4dbac2b4330ae016bbd0bf9aca62))
+* **stats:** wrap charts in Card components, fix type errors ([c7fc8e2](https://github.com/shakogegia/audioscribe/commit/c7fc8e2d064313f9518c1f0de8e35ea502045b3b))
+* update book link behavior in home component ([8e8cc21](https://github.com/shakogegia/audioscribe/commit/8e8cc211b7b1cc0668b70c1fb525debaaba9d08c))
+* use Prisma distinct instead of JS Set for deduplication ([bf10f16](https://github.com/shakogegia/audioscribe/commit/bf10f16048499d9e701d064672646414a7455ae7))
+* **workflow:** update Dockerfile path in docker-release workflow ([c99f49d](https://github.com/shakogegia/audioscribe/commit/c99f49d33597cdff0e65f006a5ff35514ba07cdc))
+
+### Features
+
+* add getTranscriptionStats server action for analytics page ([b6fa5a6](https://github.com/shakogegia/audioscribe/commit/b6fa5a63e4d525fc4bb923c0bee62dfe1e84555a))
+* add viewport settings to layout and restructure metadata ([79a22c6](https://github.com/shakogegia/audioscribe/commit/79a22c6b3ee2f7105c3c2007fad4ae349d5a8791))
+* **docker:** add prompts directory to Dockerfile for runtime source files ([dd68c81](https://github.com/shakogegia/audioscribe/commit/dd68c81406cc0e812bedcc2ac2265fe03f2a10e3))
+* enhance progress component with indeterminate state animation ([69ede42](https://github.com/shakogegia/audioscribe/commit/69ede42eb6a44c2e154a85b23ec3c491fedb3080))
+* include book cover image in Pushover notifications ([068aae2](https://github.com/shakogegia/audioscribe/commit/068aae2ee266edc4a01763a172a7f3592ec52c11))
+* **processing:** add queued state handling in processing info ([9b92e98](https://github.com/shakogegia/audioscribe/commit/9b92e9818087c184ec23ba98c7e7c70aecaa1249))
+* **processing:** enhance processing state management and UI updates ([7b845ec](https://github.com/shakogegia/audioscribe/commit/7b845ec32bf040990965b5c60ad448c8f0714ba9))
+* **stats:** add all chart components ([22ede79](https://github.com/shakogegia/audioscribe/commit/22ede7930bdcfca68f807578a811960d2e7b1ee1))
+* **stats:** add getTranscriptionStats server action ([4e3aa3f](https://github.com/shakogegia/audioscribe/commit/4e3aa3f9ab2145f1a8bc6b87cfcd64e197112129))
+* **stats:** add Stats link to navigation menu ([e214af4](https://github.com/shakogegia/audioscribe/commit/e214af4e4d1d3a28d48e4f7ea1515a3365e82892))
+* **stats:** add stats page with all chart components ([6871353](https://github.com/shakogegia/audioscribe/commit/6871353aa78b3da72d22205583a075c4eac2db10))
+* **stats:** enhance transcription statistics with new benchmarks and model estimates ([207eb6a](https://github.com/shakogegia/audioscribe/commit/207eb6a348745dd554aeec39fa294e20e7540684))
+* **stats:** install shadcn chart component ([cfef39c](https://github.com/shakogegia/audioscribe/commit/cfef39c391e4c18d2c23d1d93d92fbd4063fcd5c))
+* **stats:** store compute_type in transcribe job metadata ([e1e0cf8](https://github.com/shakogegia/audioscribe/commit/e1e0cf8de3273531f837ae1c2f249aff54ee83ce))
+* **ui:** switch shadcn to the maia preset and install agent skills ([#4](https://github.com/shakogegia/audioscribe/issues/4)) ([49308bd](https://github.com/shakogegia/audioscribe/commit/49308bd7742757c9e37ec624e79533e299ae60dd))
+* update theme color settings in layout and manifest ([1156ee6](https://github.com/shakogegia/audioscribe/commit/1156ee6c67b183b31974a37098bdcdf6d5ba93b3))
+* **worker:** implement subprocess handling for transcription jobs with timeout management ([cf3c892](https://github.com/shakogegia/audioscribe/commit/cf3c892a5f85725300272d8c6aefa1dfe03163f9))
+
 # [0.15.0](/compare/0.14.0...0.15.0) (2026-03-30)
 
 
