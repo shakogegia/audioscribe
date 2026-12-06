@@ -8,6 +8,7 @@ export interface AppConfig {
     google: { enabled: boolean; apiKey: string | null }
     anthropic: { enabled: boolean; apiKey: string | null }
     ollama: { enabled: boolean; baseUrl: string | null }
+    xai: { enabled: boolean; apiKey: string | null }
   }
   embeddingModel: string | null
   pushover: {
@@ -23,6 +24,7 @@ export const defaultConfig: AppConfig = {
     google: { enabled: false, apiKey: null },
     anthropic: { enabled: false, apiKey: null },
     ollama: { enabled: false, baseUrl: null },
+    xai: { enabled: false, apiKey: null },
   },
   embeddingModel: "sentence-transformers/all-MiniLM-L6-v2",
   pushover: {
@@ -50,7 +52,12 @@ export async function load(): Promise<AppConfig> {
 
     const config = await fs.readFile(configPath, "utf8")
     const parsedConfig = JSON.parse(config)
-    return { ...defaultConfig, ...parsedConfig }
+    // Merge providers one level deep so configs saved before a provider existed still get its defaults.
+    return {
+      ...defaultConfig,
+      ...parsedConfig,
+      aiProviders: { ...defaultConfig.aiProviders, ...parsedConfig.aiProviders },
+    }
   } catch (error) {
     console.error(`Failed to load config from ${configPath}:`, error)
     return defaultConfig

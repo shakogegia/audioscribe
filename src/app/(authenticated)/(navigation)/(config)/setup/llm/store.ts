@@ -14,6 +14,7 @@ const useLLMStore = create<LLMState>(set => ({
       google: { enabled: false, apiKey: null },
       anthropic: { enabled: false, apiKey: null },
       ollama: { enabled: false, baseUrl: null },
+      xai: { enabled: false, apiKey: null },
     },
     embeddingModel: null,
     pushover: { token: null, user: null },

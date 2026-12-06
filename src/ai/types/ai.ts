@@ -1,5 +1,27 @@
-export type AiProvider = "ollama" | "google";
-export type AiModel = OllamaModel | GeminiModel;
+export type AiProvider = "ollama" | "google" | "xai";
+export type AiModel = OllamaModel | GeminiModel | GrokModel;
+
+export type GrokModel = `grok-${string}`;
+
+/** Reasoning effort, passed as the AI SDK's portable `reasoning` call option. Grok models only for now. */
+export type AiEffort = "low" | "medium" | "high" | "xhigh";
+
+export const AI_EFFORTS: AiEffort[] = ["low", "medium", "high", "xhigh"];
+
+export const EFFORT_LABELS: Record<AiEffort, string> = {
+  low: "Low",
+  medium: "Medium",
+  high: "High",
+  xhigh: "Extra high",
+};
+
+export function isAiEffort(value: unknown): value is AiEffort {
+  return typeof value === "string" && (AI_EFFORTS as string[]).includes(value);
+}
+
+export function isGrokModel(model: string): model is GrokModel {
+  return model.startsWith("grok-");
+}
 
 export type OllamaModel = "llama3.2:3b" | "mistral:7b" | "llama2:13b" | "qwen2.5:7b";
 
