@@ -16,6 +16,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
+import { AI_EFFORTS, EFFORT_LABELS, isGrokModel } from "@/ai/types/ai"
 import { AppConfig } from "@/lib/config"
 import axios from "axios"
 import { Brain, ExternalLink, Loader2 } from "lucide-react"
@@ -97,6 +98,39 @@ export default function LLMSetup({ config, updateConfig }: Props) {
         <Separator />
 
         <AiCard
+          title="Grok"
+          description="Requires an xAI API key. Usage is billed by xAI per token."
+          className="rounded-none border-y-0"
+          enabled={llmConfig.aiProviders.xai.enabled}
+          onCheckedChange={enabled =>
+            update({
+              ...llmConfig,
+              aiProviders: { ...llmConfig.aiProviders, xai: { ...llmConfig.aiProviders.xai, enabled } },
+            })
+          }
+          fields={[
+            {
+              label: "API Key",
+              hidden: true,
+              placeholder: "xai-...",
+              value: llmConfig.aiProviders.xai.apiKey || "",
+              onChange: apiKey => {
+                update({
+                  ...llmConfig,
+                  aiProviders: {
+                    ...llmConfig.aiProviders,
+                    xai: { ...llmConfig.aiProviders.xai, apiKey },
+                  },
+                })
+              },
+              help: { href: "https://console.x.ai", text: "Get API Key" },
+            },
+          ]}
+        />
+
+        <Separator />
+
+        <AiCard
           title="Ollama"
           description="Free and private access to local LLMs when you self-host Ollama. Be aware that small models may not produce usable results."
           className="rounded-t-none border-t-0"
@@ -137,6 +171,8 @@ export default function LLMSetup({ config, updateConfig }: Props) {
   )
 }
 
+const DEFAULT_EFFORT = "default"
+
 type ModelGroup = {
   provider: string
   models: { name: string; value: string }[]
@@ -151,13 +187,25 @@ function DefaultModelCard() {
   })
 
   const [selectedModel, setSelectedModel] = useState("")
+  const [selectedEffort, setSelectedEffort] = useState(DEFAULT_EFFORT)
   const [isSaving, setIsSaving] = useState(false)
 
   useEffect(() => {
     if (settings?.["ai.model"]) {
       setSelectedModel(settings["ai.model"])
     }
+    setSelectedEffort(settings?.["ai.effort"] || DEFAULT_EFFORT)
   }, [settings])
+
+  async function saveDefaultEffort(effort: string) {
+    setSelectedEffort(effort)
+    try {
+      await axios.put("/api/settings", { "ai.effort": effort === DEFAULT_EFFORT ? "" : effort })
+      toast.success("Default effort saved")
+    } catch {
+      toast.error("Failed to save default effort")
+    }
+  }
 
   async function saveDefaultModel(model: string) {
     setSelectedModel(model)
@@ -207,6 +255,26 @@ function DefaultModelCard() {
             </Select>
           )}
         </div>
+        {isGrokModel(selectedModel) && (
+          <div className="grid gap-2 mt-4">
+            <Label>Reasoning effort</Label>
+            <Select value={selectedEffort} onValueChange={saveDefaultEffort}>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectGroup>
+                  <SelectItem value={DEFAULT_EFFORT}>Model default</SelectItem>
+                  {AI_EFFORTS.map(effort => (
+                    <SelectItem key={effort} value={effort}>
+                      {EFFORT_LABELS[effort]}
+                    </SelectItem>
+                  ))}
+                </SelectGroup>
+              </SelectContent>
+            </Select>
+          </div>
+        )}
       </CardContent>
     </Card>
   )

@@ -26,7 +26,9 @@ import { Suggestion, Suggestions } from "@/components/ai-elements/suggestion"
 import { ChatContextDialog } from "@/components/dialogs/chat-context-dialog"
 import { Button } from "@/components/ui/button"
 import { SelectGroup, SelectLabel } from "@/components/ui/select"
+import { AI_EFFORTS, EFFORT_LABELS, isGrokModel } from "@/ai/types/ai"
 import { useLLMModels } from "@/hooks/use-llm-models"
+import { useLocalStorage } from "react-use"
 import { usePlayerStore } from "@/stores/player"
 import { SearchResult } from "@/types/api"
 import { useChat } from "@ai-sdk/react"
@@ -43,6 +45,7 @@ type ChatBotDemoProps = {
 type RequestBody = {
   bookId: string
   model?: string
+  effort?: string
   time?: number
   custom?: { time: number; before: number; after: number } | null
 }
@@ -54,6 +57,9 @@ const ChatBotDemo = ({ bookId, book }: ChatBotDemoProps) => {
   const { messages, sendMessage, status, regenerate } = useChat()
   const currentTime = usePlayerStore(state => state.currentTime)
   const { models, model, setModel, isLoading: isLoadingModels } = useLLMModels()
+  // "default" = use the effort saved in settings
+  const [effort = "default", setEffort] = useLocalStorage("selected-effort", "default")
+  const supportsEffort = !!model && isGrokModel(model)
 
   const [context, setContext] = useState<{ time: number; before: number; after: number } | null>(null)
   const [isSpeaking, setIsSpeaking] = useState(false)
@@ -115,17 +121,25 @@ const ChatBotDemo = ({ bookId, book }: ChatBotDemoProps) => {
       setIsLoadingTTS(false)
     }
   }
+  function requestBody(): RequestBody {
+    return {
+      bookId,
+      model,
+      effort: supportsEffort && effort !== "default" ? effort : undefined,
+      time: currentTime,
+      custom: context,
+    }
+  }
+
   function handleSubmit(message: PromptInputMessage) {
     if (!message.text) return
 
-    const requestBody: RequestBody = { bookId, model, time: currentTime, custom: context }
-    sendMessage({ text: message.text }, { body: requestBody })
+    sendMessage({ text: message.text }, { body: requestBody() })
     setInput("")
   }
 
   function onSuggestionClick(suggestion: string) {
-    const requestBody: RequestBody = { bookId, model, time: currentTime, custom: context }
-    sendMessage({ text: suggestion }, { body: requestBody })
+    sendMessage({ text: suggestion }, { body: requestBody() })
   }
 
   function applyContext({ time, before, after }: { time: number; before: number; after: number }) {
@@ -243,6 +257,24 @@ const ChatBotDemo = ({ bookId, book }: ChatBotDemoProps) => {
                     ))}
                   </PromptInputModelSelectContent>
                 </PromptInputModelSelect>
+                {supportsEffort && (
+                  <PromptInputModelSelect onValueChange={setEffort} value={effort}>
+                    <PromptInputModelSelectTrigger aria-label="Reasoning effort">
+                      <PromptInputModelSelectValue />
+                    </PromptInputModelSelectTrigger>
+                    <PromptInputModelSelectContent>
+                      <SelectGroup>
+                        <SelectLabel>Reasoning effort</SelectLabel>
+                        <PromptInputModelSelectItem value="default">Default effort</PromptInputModelSelectItem>
+                        {AI_EFFORTS.map(e => (
+                          <PromptInputModelSelectItem key={e} value={e}>
+                            {EFFORT_LABELS[e]} effort
+                          </PromptInputModelSelectItem>
+                        ))}
+                      </SelectGroup>
+                    </PromptInputModelSelectContent>
+                  </PromptInputModelSelect>
+                )}
               </PromptInputTools>
 
               <ChatContextDialog book={book} onApply={applyContext}>
