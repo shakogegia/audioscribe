@@ -7,7 +7,7 @@ A companion app for Audiobookshelf that uses AI for transcription, chat, and aud
 ## Tech Stack
 
 - **Framework**: Next.js 16 (App Router, React 19, Turbopack)
-- **Styling**: Tailwind CSS 4 + shadcn/ui (`radix-maia` style, lucide icons, Figtree font)
+- **Styling**: Tailwind CSS 4 + shadcn/ui (`radix-maia` style, lucide icons, Geist font)
 - **Database**: SQLite via Prisma 8 (`@prisma/orm-sqlite`, release candidate; driver is Node's built-in `node:sqlite`)
 - **Job Queue**: Python worker polling SQLite jobs table
 - **AI**: Vercel AI SDK with Anthropic, OpenAI, Google, xAI, Ollama
