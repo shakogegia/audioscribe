@@ -2,11 +2,11 @@ import { Header } from "@/components/navigation/header"
 import AppProviders from "@/context/app-providers"
 import { ThemeProvider } from "@/context/theme-provider"
 import type { Metadata, Viewport } from "next"
-import { Figtree, Geist_Mono } from "next/font/google"
+import { Geist, Geist_Mono } from "next/font/google"
 import "./globals.css"
 import { cn } from "@/lib/utils";
 
-const figtree = Figtree({ variable: "--font-sans", subsets: ["latin"] })
+const geistSans = Geist({ variable: "--font-sans", subsets: ["latin"] })
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] })
 
 export const viewport: Viewport = {
@@ -39,7 +39,7 @@ type Props = Readonly<{ children: React.ReactNode }>
 
 export default async function RootLayout({ children }: Props) {
   return (
-    <html lang="en" suppressHydrationWarning className={cn("font-sans", figtree.variable, geistMono.variable)}>
+    <html lang="en" suppressHydrationWarning className={cn("font-sans", geistSans.variable, geistMono.variable)}>
       <body className="antialiased h-full">
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
           <AppProviders>
