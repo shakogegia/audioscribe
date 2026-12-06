@@ -1,5 +1,15 @@
 # Changelog
 
+# [0.17.0](https://github.com/shakogegia/audioscribe/compare/0.16.0...0.17.0) (2026-12-06)
+
+### Bug Fixes
+
+* **ui:** restore Geist as the sans font ([#5](https://github.com/shakogegia/audioscribe/issues/5)) ([28e5ace](https://github.com/shakogegia/audioscribe/commit/28e5acee691926623f380f60729a0d26c583971a)), closes [#4](https://github.com/shakogegia/audioscribe/issues/4)
+
+### Features
+
+* **ai:** add Grok (xAI) provider with reasoning effort selection ([#6](https://github.com/shakogegia/audioscribe/issues/6)) ([83fa3b9](https://github.com/shakogegia/audioscribe/commit/83fa3b9f12d15f96ba568589469ccdbb746c266b))
+
 # [0.16.0](https://github.com/shakogegia/audioscribe/compare/0.15.0...0.16.0) (2026-12-06)
 
 ### Bug Fixes
