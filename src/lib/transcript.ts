@@ -4,8 +4,9 @@ import { db } from "@/lib/prisma"
 /** Segments of a book that lie fully within [startMs, endMs], in playback order. */
 function segmentsBetween(bookId: string, startMs: number, endMs: number) {
   return db.orm.TranscriptSegment.where({ bookId })
-    .where(s => s.startTime.gte(startMs))
-    .where(s => s.endTime.lte(endMs))
+    // The columns are integer ms and Prisma 8 rejects fractions (playback positions are fractional seconds).
+    .where(s => s.startTime.gte(Math.floor(startMs)))
+    .where(s => s.endTime.lte(Math.ceil(endMs)))
     .orderBy(s => s.startTime.asc())
     .all()
 }
