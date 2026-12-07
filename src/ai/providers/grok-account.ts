@@ -24,7 +24,7 @@ export function provider(model: GrokAccountModel, effort?: AiEffort): LanguageMo
 
 const SYSTEM_PROMPT =
   "You are the AI assistant inside AudioScribe, an audiobook companion app. " +
-  "You have no tools and no files. Follow the instructions in the user's message and answer in plain text or Markdown."
+  "You have no tools and no files. Follow the instructions in the user's message and format answers in Markdown."
 
 // `--tools` limits the agent to one tool and `--disallowed-tools` then removes it, so no tool is left.
 // (A plain deny list would miss tools the CLI adds in later versions.) search_tool/use_tool are the
