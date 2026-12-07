@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.20.1](https://github.com/shakogegia/audioscribe/compare/0.20.0...0.20.1) (2026-12-07)
+
+### Bug Fixes
+
+* **chat:** round playback position before querying transcript segments ([#16](https://github.com/shakogegia/audioscribe/issues/16)) ([8b026a7](https://github.com/shakogegia/audioscribe/commit/8b026a78fa4cf20ca1385d7967d68116fc1e0790))
+
 # [0.20.0](https://github.com/shakogegia/audioscribe/compare/0.19.0...0.20.0) (2026-12-07)
 
 ### Features
