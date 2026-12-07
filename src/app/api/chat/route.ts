@@ -4,7 +4,7 @@ import { AiModel, AiProvider, isAiEffort } from "@/ai/types/ai"
 import { getBook } from "@/lib/audiobookshelf"
 import { buildChatContext } from "@/lib/chat-context"
 import type { ChatMessageMetadata, CustomChatContext } from "@/lib/chat-context-types"
-import { UIMessage } from "ai"
+import { RetryError, UIMessage } from "ai"
 
 interface ChatRequestBody {
   messages: UIMessage<ChatMessageMetadata>[]
@@ -57,7 +57,14 @@ export async function POST(request: Request) {
 
   return result.toUIMessageStreamResponse<UIMessage<ChatMessageMetadata>>({
     messageMetadata: ({ part }) => (part.type === "start" ? { context: context.info } : undefined),
+    // Without onError the client only gets "An error occurred.", so a failed model call looked like a dead chat.
+    onError: errorMessage,
   })
+}
+
+function errorMessage(error: unknown): string {
+  const cause = RetryError.isInstance(error) ? error.lastError : error
+  return cause instanceof Error ? cause.message : String(cause)
 }
 
 /** The last two user messages, so a follow-up like "and what did she do then?" still finds its subject. */

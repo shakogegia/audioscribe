@@ -23,6 +23,7 @@ import {
 import { Response } from "@/components/ai-elements/response"
 import { Suggestion, Suggestions } from "@/components/ai-elements/suggestion"
 import { ChatContextDialog } from "@/components/dialogs/chat-context-dialog"
+import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { SelectGroup, SelectLabel } from "@/components/ui/select"
 import { AI_EFFORTS, EFFORT_LABELS, isGrokModel } from "@/ai/types/ai"
@@ -40,6 +41,7 @@ import {
 import { useChat } from "@ai-sdk/react"
 import type { UIMessage } from "ai"
 import {
+  AlertCircleIcon,
   CaptionsIcon,
   CopyIcon,
   Loader2Icon,
@@ -81,7 +83,7 @@ const ChatBotDemo = ({ bookId, book, play }: ChatBotDemoProps) => {
 
   const [input, setInput] = useState("")
   const storageKey = `chat:${bookId}`
-  const { messages, setMessages, sendMessage, status, regenerate, stop } = useChat<ChatMessage>({ id: storageKey })
+  const { messages, setMessages, sendMessage, status, regenerate, stop, error } = useChat<ChatMessage>({ id: storageKey })
   const clearHistory = useChatHistory(storageKey, messages, setMessages, status)
   const currentTime = usePlayerStore(state => state.currentTime)
   const { models, model, setModel, isLoading: isLoadingModels } = useLLMModels()
@@ -259,6 +261,18 @@ const ChatBotDemo = ({ bookId, book, play }: ChatBotDemoProps) => {
               </div>
             ))}
             {status === "submitted" && <Loader />}
+            {error && (
+              <Alert variant="destructive">
+                <AlertCircleIcon />
+                <AlertTitle>The model couldn&apos;t answer</AlertTitle>
+                <AlertDescription>{error.message}</AlertDescription>
+                <AlertAction>
+                  <Button variant="outline" size="sm" onClick={() => regenerate({ body: requestBody() })}>
+                    Retry
+                  </Button>
+                </AlertAction>
+              </Alert>
+            )}
           </ConversationContent>
           <ConversationScrollButton />
         </Conversation>
