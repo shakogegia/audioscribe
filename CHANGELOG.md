@@ -1,5 +1,15 @@
 # Changelog
 
+# [0.19.0](https://github.com/shakogegia/audioscribe/compare/0.18.0...0.19.0) (2026-12-07)
+
+### Bug Fixes
+
+* **chat:** show model errors in the chat instead of failing silently ([#14](https://github.com/shakogegia/audioscribe/issues/14)) ([7f9bffc](https://github.com/shakogegia/audioscribe/commit/7f9bffcfe9d51a8956c508d2564f0f4d8865da46))
+
+### Features
+
+* **chat:** fix chat context and add spoiler-safe retrieval, clickable timestamps ([#8](https://github.com/shakogegia/audioscribe/issues/8)) ([51d124a](https://github.com/shakogegia/audioscribe/commit/51d124a955bd600c185074f5ded51f8d2134ac85)), closes [#x27](https://github.com/shakogegia/audioscribe/issues/x27)
+
 # [0.18.0](https://github.com/shakogegia/audioscribe/compare/0.17.0...0.18.0) (2026-12-07)
 
 ### Features
