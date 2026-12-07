@@ -22,7 +22,7 @@ export async function getPrompt({ slug, params }: GetPromptParams): Promise<GetP
   }
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const compiledPrompt = handlebars.compile(prompt.prompt)(params)
+  const compiledPrompt = handlebars.compile(prompt.prompt, { noEscape: true })(params)
 
   return {
     user: compiledPrompt,

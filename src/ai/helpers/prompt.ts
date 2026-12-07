@@ -7,5 +7,5 @@ type TemplateName = "audiobook-chat"
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export async function createPrompt(template: TemplateName, params: any): Promise<string> {
   const prompt = await fs.readFile(path.join(process.cwd(), "src/prompts", `${template}.txt`), "utf8")
-  return handlebars.compile(prompt)(params)
+  return handlebars.compile(prompt, { noEscape: true })(params)
 }

@@ -21,7 +21,6 @@ import {
   PromptInputTools,
 } from "@/components/ai-elements/prompt-input"
 import { Response } from "@/components/ai-elements/response"
-import { Source, Sources, SourcesContent, SourcesTrigger } from "@/components/ai-elements/sources"
 import { Suggestion, Suggestions } from "@/components/ai-elements/suggestion"
 import { ChatContextDialog } from "@/components/dialogs/chat-context-dialog"
 import { Button } from "@/components/ui/button"
@@ -31,10 +30,30 @@ import { useLLMModels } from "@/hooks/use-llm-models"
 import { useLocalStorage } from "react-use"
 import { usePlayerStore } from "@/stores/player"
 import { SearchResult } from "@/types/api"
+import {
+  type ChatMessageMetadata,
+  type CustomChatContext,
+  formatTimestamp,
+  parseTimestamp,
+  TIMESTAMP_PATTERN,
+} from "@/lib/chat-context-types"
 import { useChat } from "@ai-sdk/react"
-import { CaptionsIcon, CopyIcon, Loader2Icon, RefreshCcwIcon, Volume2Icon, StopCircleIcon } from "lucide-react"
-import { Fragment, useRef, useState } from "react"
+import type { UIMessage } from "ai"
+import {
+  CaptionsIcon,
+  CopyIcon,
+  Loader2Icon,
+  MessageSquarePlusIcon,
+  RefreshCcwIcon,
+  Volume2Icon,
+  StopCircleIcon,
+  XIcon,
+} from "lucide-react"
+import { Fragment, type ComponentProps, useEffect, useMemo, useRef, useState } from "react"
+import { ContextUsed, TimeButton } from "./context-used"
 import { useSuggestions } from "./suggestions"
+
+type ChatMessage = UIMessage<ChatMessageMetadata>
 
 type ChatBotDemoProps = {
   bookId: string
@@ -47,21 +66,30 @@ type RequestBody = {
   model?: string
   effort?: string
   time?: number
-  custom?: { time: number; before: number; after: number } | null
+  custom?: CustomChatContext | null
 }
 
-const ChatBotDemo = ({ bookId, book }: ChatBotDemoProps) => {
+/** Turns `[1:02:03]` citations into `#t=3723` links, which the Response renders as seek buttons. */
+function linkTimestamps(text: string) {
+  return text.replace(TIMESTAMP_PATTERN, (match, time: string, offset: number, whole: string) =>
+    whole[offset + match.length] === "(" ? match : `[${time}](#t=${parseTimestamp(time)})`
+  )
+}
+
+const ChatBotDemo = ({ bookId, book, play }: ChatBotDemoProps) => {
   const suggestions = useSuggestions()
 
   const [input, setInput] = useState("")
-  const { messages, sendMessage, status, regenerate } = useChat()
+  const storageKey = `chat:${bookId}`
+  const { messages, setMessages, sendMessage, status, regenerate, stop } = useChat<ChatMessage>({ id: storageKey })
+  const clearHistory = useChatHistory(storageKey, messages, setMessages, status)
   const currentTime = usePlayerStore(state => state.currentTime)
   const { models, model, setModel, isLoading: isLoadingModels } = useLLMModels()
   // "default" = use the effort saved in settings
   const [effort = "default", setEffort] = useLocalStorage("selected-effort", "default")
   const supportsEffort = !!model && isGrokModel(model)
 
-  const [context, setContext] = useState<{ time: number; before: number; after: number } | null>(null)
+  const [context, setContext] = useState<CustomChatContext | null>(null)
   const [isSpeaking, setIsSpeaking] = useState(false)
   const [isLoadingTTS, setIsLoadingTTS] = useState(false)
   const ttsAudioRef = useRef<HTMLAudioElement | null>(null)
@@ -142,9 +170,32 @@ const ChatBotDemo = ({ bookId, book }: ChatBotDemoProps) => {
     sendMessage({ text: suggestion }, { body: requestBody() })
   }
 
-  function applyContext({ time, before, after }: { time: number; before: number; after: number }) {
-    setContext({ time, before, after })
+  function newChat() {
+    stop()
+    setMessages([])
+    clearHistory()
   }
+
+  const responseComponents = useMemo(
+    () => ({
+      a: ({ href, children }: ComponentProps<"a">) => {
+        if (href?.startsWith("#t=")) {
+          return (
+            <TimeButton time={Number(href.slice(3))} play={play}>
+              {children}
+            </TimeButton>
+          )
+        }
+        return (
+          <a href={href} target="_blank" rel="noreferrer" className="font-medium text-primary underline">
+            {children}
+          </a>
+        )
+      },
+    }),
+    [play]
+  )
+  const lastMessageId = messages.at(-1)?.id
 
   return (
     <div className="max-w-4xl mx-auto relative size-full h-screen border rounded-xl max-h-[500px] p-2">
@@ -152,21 +203,17 @@ const ChatBotDemo = ({ bookId, book }: ChatBotDemoProps) => {
         {/* Conversation */}
         <Conversation className="h-full">
           <ConversationContent>
+            {messages.length === 0 && (
+              <p className="py-8 text-center text-sm text-muted-foreground">
+                Ask about what you just heard. Answers only use the book up to your listening position, and timestamps
+                in them jump the player there.
+              </p>
+            )}
             {messages.map(message => (
               <div key={message.id}>
-                {message.role === "assistant" &&
-                  message.parts.filter(part => part.type === "source-url").length > 0 && (
-                    <Sources>
-                      <SourcesTrigger count={message.parts.filter(part => part.type === "source-url").length} />
-                      {message.parts
-                        .filter(part => part.type === "source-url")
-                        .map((part, i) => (
-                          <SourcesContent key={`${message.id}-${i}`}>
-                            <Source key={`${message.id}-${i}`} href={part.url} title={part.url} />
-                          </SourcesContent>
-                        ))}
-                    </Sources>
-                  )}
+                {message.role === "assistant" && message.metadata?.context && (
+                  <ContextUsed context={message.metadata.context} play={play} />
+                )}
                 {message.parts.map((part, i) => {
                   switch (part.type) {
                     case "text":
@@ -174,12 +221,16 @@ const ChatBotDemo = ({ bookId, book }: ChatBotDemoProps) => {
                         <Fragment key={`${message.id}-${i}`}>
                           <Message from={message.role}>
                             <MessageContent variant="flat">
-                              <Response>{part.text}</Response>
+                              {message.role === "assistant" ? (
+                                <Response components={responseComponents}>{linkTimestamps(part.text)}</Response>
+                              ) : (
+                                <Response>{part.text}</Response>
+                              )}
                             </MessageContent>
                           </Message>
-                          {message.role === "assistant" && i === messages.length - 1 && (
+                          {message.role === "assistant" && message.id === lastMessageId && status === "ready" && (
                             <Actions className="mt-2">
-                              <Action onClick={() => regenerate()} label="Retry">
+                              <Action onClick={() => regenerate({ body: requestBody() })} label="Retry">
                                 <RefreshCcwIcon className="size-3" />
                               </Action>
                               <Action onClick={() => navigator.clipboard.writeText(part.text)} label="Copy">
@@ -277,14 +328,36 @@ const ChatBotDemo = ({ bookId, book }: ChatBotDemoProps) => {
                 )}
               </PromptInputTools>
 
-              <ChatContextDialog book={book} onApply={applyContext}>
+              <ChatContextDialog book={book} onApply={setContext}>
                 <div>
                   <Button variant="ghost" className="text-muted-foreground" size="sm">
                     <CaptionsIcon className="size-4" />
-                    Context
+                    {context ? "Change context" : "Context"}
                   </Button>
                 </div>
               </ChatContextDialog>
+
+              {context && (
+                <span className="flex items-center gap-1 rounded-md bg-muted px-2 py-1 text-xs">
+                  {context.label ?? `${formatTimestamp(context.start)}–${formatTimestamp(context.end)}`}
+                  <button
+                    type="button"
+                    aria-label="Use the recent transcript again"
+                    title="Use the recent transcript again"
+                    onClick={() => setContext(null)}
+                    className="text-muted-foreground hover:text-foreground"
+                  >
+                    <XIcon className="size-3" />
+                  </button>
+                </span>
+              )}
+
+              {messages.length > 0 && (
+                <Button variant="ghost" className="text-muted-foreground" size="sm" onClick={newChat}>
+                  <MessageSquarePlusIcon className="size-4" />
+                  New chat
+                </Button>
+              )}
             </div>
 
             {/* Submit */}
@@ -297,3 +370,37 @@ const ChatBotDemo = ({ bookId, book }: ChatBotDemoProps) => {
 }
 
 export default ChatBotDemo
+
+/** Keeps a book's conversation in localStorage, so it survives leaving the page. */
+function useChatHistory(
+  key: string,
+  messages: ChatMessage[],
+  setMessages: (messages: ChatMessage[]) => void,
+  status: string
+) {
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(key)
+      if (saved) setMessages(JSON.parse(saved) as ChatMessage[])
+    } catch {
+      // Unreadable history: start empty.
+    }
+  }, [key, setMessages])
+
+  // Save once an answer is done, not on every streamed token.
+  useEffect(() => {
+    if (status !== "ready" && status !== "error") return
+    if (messages.length === 0) return
+    try {
+      localStorage.setItem(key, JSON.stringify(messages.slice(-50)))
+    } catch {
+      // Storage full or blocked: history just isn't kept.
+    }
+  }, [key, messages, status])
+
+  return () => {
+    try {
+      localStorage.removeItem(key)
+    } catch {}
+  }
+}

@@ -1,11 +1,7 @@
 import { convertToModelMessages, LanguageModel, streamText, type UIMessage } from "ai"
-import { createAudiobookChatPrompt, type ChatContext } from "@/ai/prompts/chat"
+import { createAudiobookChatPrompt, type ChatPromptContext } from "@/ai/prompts/chat"
 
-export async function stream(
-  model: LanguageModel, 
-  messages: UIMessage[], 
-  bookContext: ChatContext
-){
+export async function stream(model: LanguageModel, messages: UIMessage[], bookContext: ChatPromptContext) {
   const systemPrompt = await createAudiobookChatPrompt(bookContext)
 
   return streamText({
