@@ -24,6 +24,7 @@ import { useEffect, useState } from "react"
 import { useMount } from "react-use"
 import { toast } from "sonner"
 import useSWR from "swr"
+import { GrokAccountCard } from "./grok-account-card"
 import useLLMStore from "./store"
 import { twMerge } from "tailwind-merge"
 import { Separator } from "@/components/ui/separator"
@@ -126,6 +127,19 @@ export default function LLMSetup({ config, updateConfig }: Props) {
               help: { href: "https://console.x.ai", text: "Get API Key" },
             },
           ]}
+        />
+
+        <Separator />
+
+        <GrokAccountCard
+          className="rounded-none border-y-0"
+          enabled={llmConfig.aiProviders.grokAccount.enabled}
+          onCheckedChange={enabled =>
+            update({
+              ...llmConfig,
+              aiProviders: { ...llmConfig.aiProviders, grokAccount: { enabled } },
+            })
+          }
         />
 
         <Separator />

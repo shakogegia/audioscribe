@@ -9,6 +9,8 @@ export interface AppConfig {
     anthropic: { enabled: boolean; apiKey: string | null }
     ollama: { enabled: boolean; baseUrl: string | null }
     xai: { enabled: boolean; apiKey: string | null }
+    /** Grok through the account signed in to the Grok CLI. The sign-in itself lives in DATA_DIR/grok. */
+    grokAccount: { enabled: boolean }
   }
   embeddingModel: string | null
   pushover: {
@@ -25,6 +27,7 @@ export const defaultConfig: AppConfig = {
     anthropic: { enabled: false, apiKey: null },
     ollama: { enabled: false, baseUrl: null },
     xai: { enabled: false, apiKey: null },
+    grokAccount: { enabled: false },
   },
   embeddingModel: "sentence-transformers/all-MiniLM-L6-v2",
   pushover: {

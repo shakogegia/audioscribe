@@ -1,11 +1,27 @@
 import { provider as googleProvider } from "@/ai/providers/google"
+import { provider as grokAccountProvider } from "@/ai/providers/grok-account"
 import { provider as ollamaProvider } from "@/ai/providers/ollama"
 import { provider as xaiProvider } from "@/ai/providers/xai"
 import { db } from "@/lib/prisma"
 import { LanguageModel } from "ai"
-import { AiEffort, AiModel, AiProvider, GeminiModel, GrokModel, isAiEffort, isGrokModel, OllamaModel } from "../types/ai"
+import {
+  AiEffort,
+  AiModel,
+  AiProvider,
+  GeminiModel,
+  GrokAccountModel,
+  GrokModel,
+  isAiEffort,
+  isGrokAccountModel,
+  isGrokModel,
+  OllamaModel,
+} from "../types/ai"
 
 export function resolveProvider(model: string): AiProvider {
+  // Before isGrokModel: "grok-account:…" also starts with "grok-".
+  if (isGrokAccountModel(model)) {
+    return "grok-account"
+  }
   if (isGrokModel(model)) {
     return "xai"
   }
@@ -35,6 +51,8 @@ export async function provider(providerName: AiProvider, model: AiModel, effort?
       return googleProvider(model as GeminiModel)
     case "xai":
       return xaiProvider(model as GrokModel, effort ?? (await getDefaultEffort()))
+    case "grok-account":
+      return grokAccountProvider(model as GrokAccountModel, effort ?? (await getDefaultEffort()))
     default:
       throw new Error(`Provider ${providerName} not supported`)
   }

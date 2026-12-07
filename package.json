@@ -35,6 +35,7 @@
     "@ai-sdk/anthropic": "^4.0.115",
     "@ai-sdk/google": "^4.0.133",
     "@ai-sdk/openai": "^4.0.130",
+    "@ai-sdk/provider": "^4.0.40",
     "@ai-sdk/react": "^4.0.196",
     "@ai-sdk/xai": "^5.0.57",
     "@hookform/resolvers": "^7.0.12",
