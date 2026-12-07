@@ -13,17 +13,17 @@ export default async function MainLayout({ children }: Props) {
 
   const isAudiobookshelfConfigured = Object.values(config.audiobookshelf).every(value => value !== null)
   if (!isAudiobookshelfConfigured) {
-    return redirect("/setup/audiobookshelf")
+    return redirect("/settings/audiobookshelf")
   }
 
   const aiProviders = Object.values(config.aiProviders).filter(provider => provider.enabled)
   if (aiProviders.length === 0) {
-    return redirect("/setup/llm")
+    return redirect("/settings/llm")
   }
 
   const modelSetting = await db.orm.Setting.first({ key: "ai.model" })
   if (!modelSetting) {
-    return redirect("/setup/llm")
+    return redirect("/settings/llm")
   }
 
   return children

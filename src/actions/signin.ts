@@ -47,12 +47,12 @@ export async function signin(state: SigninFormState, formData: FormData) {
 
   const isAudiobookshelfConfigured = Object.values(config.audiobookshelf).every(value => Boolean(value))
   if (!isAudiobookshelfConfigured) {
-    return redirect("/setup/audiobookshelf")
+    return redirect("/settings/audiobookshelf")
   }
 
   const aiProviders = Object.values(config.aiProviders).filter(provider => provider.enabled)
   if (aiProviders.length === 0) {
-    return redirect("/setup/llm")
+    return redirect("/settings/llm")
   }
 
   redirect("/home")

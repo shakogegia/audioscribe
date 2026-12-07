@@ -26,6 +26,6 @@ Preconditions: signed in, with ABS and the AI model configured.
 
 ## Gotchas
 
-- `/home` returns 307 to `/setup/llm` (or `/setup/audiobookshelf`) when setup is incomplete. A `waitFor` on the book title then just times out, so look at the `-FAILED.png` screenshot first.
+- `/home` returns 307 to `/settings/llm` (or `/settings/audiobookshelf`) when setup is incomplete. A `waitFor` on the book title then just times out, so look at the `-FAILED.png` screenshot first.
 - Fixture covers stay a spinner: the generated WAV has no cover art.
 - In real-ABS mode the newest book is whatever you added last, so the assertion follows the ABS API, not a fixed title.
