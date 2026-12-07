@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.20.2](https://github.com/shakogegia/audioscribe/compare/0.20.1...0.20.2) (2026-12-07)
+
+### Bug Fixes
+
+* keep chat loader until text arrives, format answers, unclip settings cards ([#17](https://github.com/shakogegia/audioscribe/issues/17)) ([f27860c](https://github.com/shakogegia/audioscribe/commit/f27860c6876c37db7e5fbaf719e8b8f098194121))
+
 ## [0.20.1](https://github.com/shakogegia/audioscribe/compare/0.20.0...0.20.1) (2026-12-07)
 
 ### Bug Fixes
