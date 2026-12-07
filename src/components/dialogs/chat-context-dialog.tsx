@@ -23,12 +23,13 @@ import { Slider } from "@/components/ui/slider"
 import { formatTime } from "@/lib/format"
 import { usePlayerStore } from "@/stores/player"
 import { SearchResult } from "@/types/api"
+import type { CustomChatContext } from "@/lib/chat-context-types"
 import { useMemo, useState } from "react"
 
 type ChatContextDialogProps = {
   book: SearchResult
   children: React.ReactNode
-  onApply: (context: { time: number; before: number; after: number }) => void
+  onApply: (context: CustomChatContext) => void
 }
 
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -91,9 +92,10 @@ export function ChatContextDialog({ book, children, onApply }: ChatContextDialog
   function apply() {
     if (contextType === "by-chapter") {
       if (!selectedChapter) return
-      onApply({ time: currentTime, before: selectedChapter.start, after: selectedChapter.end })
+      onApply({ start: selectedChapter.start, end: selectedChapter.end, label: selectedChapter.title })
     } else {
-      onApply({ time: currentTime, before, after })
+      if (before === 0 && after === 0) return
+      onApply({ start: Math.max(0, currentTime - before), end: Math.min(book.duration, currentTime + after) })
     }
 
     setOpen(false)
@@ -349,7 +351,11 @@ export function ChatContextDialog({ book, children, onApply }: ChatContextDialog
               <Button variant="outline">Cancel</Button>
             </DialogClose>
 
-            <Button type="submit" onClick={apply}>
+            <Button
+              type="submit"
+              onClick={apply}
+              disabled={contextType === "by-time" ? before === 0 && after === 0 : !selectedChapter}
+            >
               <CaptionsIcon />
               Apply
             </Button>
