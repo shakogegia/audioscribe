@@ -1,5 +1,11 @@
 # Changelog
 
+# [0.20.0](https://github.com/shakogegia/audioscribe/compare/0.19.0...0.20.0) (2026-12-07)
+
+### Features
+
+* **ui:** move settings and tool pages into a settings dialog with a sidebar ([#15](https://github.com/shakogegia/audioscribe/issues/15)) ([90cbaf9](https://github.com/shakogegia/audioscribe/commit/90cbaf96dba4d66d62078314f2d8c127d927e501))
+
 # [0.19.0](https://github.com/shakogegia/audioscribe/compare/0.18.0...0.19.0) (2026-12-07)
 
 ### Bug Fixes
