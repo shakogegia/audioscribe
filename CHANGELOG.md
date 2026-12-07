@@ -1,5 +1,11 @@
 # Changelog
 
+# [0.18.0](https://github.com/shakogegia/audioscribe/compare/0.17.0...0.18.0) (2026-12-07)
+
+### Features
+
+* **ai:** add Grok account provider that signs in with a free or SuperGrok account ([#7](https://github.com/shakogegia/audioscribe/issues/7)) ([e017159](https://github.com/shakogegia/audioscribe/commit/e017159cc5e05e7c6506349697208b16e0680246))
+
 # [0.17.0](https://github.com/shakogegia/audioscribe/compare/0.16.0...0.17.0) (2026-12-06)
 
 ### Bug Fixes
