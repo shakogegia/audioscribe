@@ -33,10 +33,14 @@ See [Youtube Demo](https://youtu.be/zyr6M5ebI38)
 
 The current app setup UI and backend expose these providers today:
 
-- **Google Gemini**
+- **Google Gemini** (API key)
+- **Grok** (xAI API key, billed per token)
+- **Grok (account)**: sign in with a Grok account, free or SuperGrok, instead of an API key. AudioScribe runs the official [Grok CLI](https://x.ai/cli) headless with that sign-in. The Docker image includes the CLI; for local runs install it with `curl -fsSL https://x.ai/cli/install.sh | bash`. Sign in from **Setup → AI Providers**, which shows a code to approve on grok.com. The sign-in is stored in `$DATA_DIR/grok`. The free tier is rate-limited, so requests run one at a time and background work waits and retries.
 - **Ollama**
 
-The repository still contains some package dependencies for other providers, but the active configuration flow and model resolution currently target Gemini and Ollama.
+Grok models also take a reasoning effort (low to extra high), set as a default on the setup page or per chat.
+
+The repository still contains some package dependencies for other providers, but the active configuration flow and model resolution currently target these.
 
 ## How It Works
 
@@ -44,7 +48,7 @@ AudioScribe is a Next.js app backed by SQLite via Prisma, plus a Python worker t
 
 1. Sign in with the app credentials from your environment variables.
 2. Connect AudioScribe to your Audiobookshelf server with a user API key.
-3. Enable Gemini or Ollama in the setup screens.
+3. Enable an AI provider (Gemini, Grok, or Ollama) in the setup screens.
 4. Start setup for a book.
 5. The worker downloads audio, prepares chunks, and transcribes them locally.
 6. The app uses those transcripts for chat, summaries, bookmark suggestions, captions, search, and iOS shortcut responses.
@@ -56,7 +60,7 @@ AudioScribe is a Next.js app backed by SQLite via Prisma, plus a Python worker t
 - Python 3.10+
 - `ffmpeg`
 - An Audiobookshelf server with API access
-- At least one AI provider configured in the app: Gemini or Ollama
+- At least one AI provider configured in the app: Gemini, Grok, or Ollama
 
 ## Installation
 
@@ -203,7 +207,7 @@ docker run -d \
 After signing in, the app will guide you through setup:
 
 1. Configure your Audiobookshelf server URL and API key.
-2. Enable at least one AI provider: Gemini or Ollama.
+2. Enable at least one AI provider: Gemini, Grok, or Ollama.
 3. Optionally choose a default LLM, transcription model, Piper voice, and Pushover keys.
 4. Open a book and run setup to download, prepare, and transcribe it.
 

@@ -37,6 +37,16 @@ RUN pip3 install --no-cache-dir --break-system-packages \
     "requests>=2.32.0" \
     && pip3 install --no-cache-dir --break-system-packages "piper-tts==1.2.0" || true
 
+# Grok CLI, for the "Grok (account)" provider (sign in with a free or SuperGrok account, no API key).
+# Pinned so a rebuild doesn't change behaviour; adds ~170 MB. Build with --build-arg GROK_CLI_VERSION= to skip.
+ARG GROK_CLI_VERSION=1.0.104
+RUN if [ -n "$GROK_CLI_VERSION" ]; then \
+      apt-get update && apt-get install -y --no-install-recommends curl ca-certificates \
+      && curl -fsSL https://x.ai/cli/install.sh | GROK_BIN_DIR=/usr/local/bin bash -s "$GROK_CLI_VERSION" \
+      && grok --version \
+      && apt-get purge -y curl && apt-get autoremove -y && rm -rf /var/lib/apt/lists/*; \
+    fi
+
 # Copy built Next.js app + prod node_modules
 COPY --from=build /app/.next ./.next
 COPY --from=build /app/node_modules ./node_modules

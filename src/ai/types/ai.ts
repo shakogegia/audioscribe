@@ -1,7 +1,15 @@
-export type AiProvider = "ollama" | "google" | "xai";
-export type AiModel = OllamaModel | GeminiModel | GrokModel;
+export type AiProvider = "ollama" | "google" | "xai" | "grok-account";
+export type AiModel = OllamaModel | GeminiModel | GrokModel | GrokAccountModel;
 
 export type GrokModel = `grok-${string}`;
+
+/** Grok through a signed-in Grok account (Grok CLI), stored as `grok-account:<model>`. */
+export type GrokAccountModel = `grok-account:${string}`;
+export const GROK_ACCOUNT_PREFIX = "grok-account:";
+
+export function isGrokAccountModel(model: string): model is GrokAccountModel {
+  return model.startsWith(GROK_ACCOUNT_PREFIX);
+}
 
 /** Reasoning effort, passed as the AI SDK's portable `reasoning` call option. Grok models only for now. */
 export type AiEffort = "low" | "medium" | "high" | "xhigh";
@@ -19,6 +27,7 @@ export function isAiEffort(value: unknown): value is AiEffort {
   return typeof value === "string" && (AI_EFFORTS as string[]).includes(value);
 }
 
+/** Any Grok model, through the API or a signed-in account. Both take a reasoning effort. */
 export function isGrokModel(model: string): model is GrokModel {
   return model.startsWith("grok-");
 }

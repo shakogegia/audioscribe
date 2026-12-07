@@ -15,6 +15,7 @@ const useLLMStore = create<LLMState>(set => ({
       anthropic: { enabled: false, apiKey: null },
       ollama: { enabled: false, baseUrl: null },
       xai: { enabled: false, apiKey: null },
+      grokAccount: { enabled: false },
     },
     embeddingModel: null,
     pushover: { token: null, user: null },
