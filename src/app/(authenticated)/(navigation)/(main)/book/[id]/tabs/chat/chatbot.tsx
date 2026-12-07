@@ -71,11 +71,21 @@ type RequestBody = {
   custom?: CustomChatContext | null
 }
 
+/** A timestamp a model wrapped in backticks, `1:02:03` or `[1:02:03]`, which would render as inert inline code. */
+const CODE_TIMESTAMP_PATTERN = /`\[?((?:\d{1,2}:)?\d{1,2}:\d{2})\]?`/g
+
 /** Turns `[1:02:03]` citations into `#t=3723` links, which the Response renders as seek buttons. */
 function linkTimestamps(text: string) {
-  return text.replace(TIMESTAMP_PATTERN, (match, time: string, offset: number, whole: string) =>
-    whole[offset + match.length] === "(" ? match : `[${time}](#t=${parseTimestamp(time)})`
-  )
+  return text
+    .replace(CODE_TIMESTAMP_PATTERN, (_, time: string) => `[${time}](#t=${parseTimestamp(time)})`)
+    .replace(TIMESTAMP_PATTERN, (match, time: string, offset: number, whole: string) =>
+      whole[offset + match.length] === "(" ? match : `[${time}](#t=${parseTimestamp(time)})`
+    )
+}
+
+/** Text the user can see yet: until then, a reasoning model is still thinking (or the CLI starting). */
+function hasVisibleText(message: ChatMessage | undefined) {
+  return !!message?.parts.some(part => part.type === "text" && part.text.trim())
 }
 
 const ChatBotDemo = ({ bookId, book, play }: ChatBotDemoProps) => {
@@ -260,7 +270,11 @@ const ChatBotDemo = ({ bookId, book, play }: ChatBotDemoProps) => {
                 })}
               </div>
             ))}
-            {status === "submitted" && <Loader />}
+            {/* The stream opens (status "streaming") well before the first word: the start chunk and reasoning come first. */}
+            {(status === "submitted" ||
+              (status === "streaming" && !(messages.at(-1)?.role === "assistant" && hasVisibleText(messages.at(-1))))) && (
+              <Loader />
+            )}
             {error && (
               <Alert variant="destructive">
                 <AlertCircleIcon />

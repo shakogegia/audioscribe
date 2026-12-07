@@ -56,12 +56,13 @@ export function SettingsDialog({ children }: { children: React.ReactNode }) {
             ))}
           </nav>
 
-          <header className="flex shrink-0 flex-col gap-1 px-6 pt-6 pb-4 md:pr-16">
+          <header className="flex shrink-0 flex-col gap-1 px-6 pt-6 pb-3 md:pr-16">
             <DialogTitle className="text-lg font-semibold">{active?.label ?? "Settings"}</DialogTitle>
             <DialogDescription>{active?.description}</DialogDescription>
           </header>
 
-          <div className="flex-1 overflow-y-auto px-6 pb-6">{children}</div>
+          {/* pt-1: cards draw their border as an outside ring, which the scroll container would clip at the top. */}
+          <div className="flex-1 overflow-y-auto px-6 pt-1 pb-6">{children}</div>
         </div>
       </DialogContent>
     </Dialog>
