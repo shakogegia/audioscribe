@@ -16,6 +16,16 @@ interface ChatRequestBody {
 }
 
 export async function POST(request: Request) {
+  try {
+    return await chat(request)
+  } catch (error) {
+    // An empty 500 left the chat with an error alert and no message.
+    console.error(error)
+    return new Response(errorMessage(error), { status: 500 })
+  }
+}
+
+async function chat(request: Request) {
   const requestBody = await request.json()
   const { messages, bookId, model: modelOverride, effort, time, custom } = requestBody as ChatRequestBody
 

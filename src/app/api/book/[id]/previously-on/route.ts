@@ -21,7 +21,8 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     }
 
     // Get last 10 minutes of transcript (600 seconds = 600,000 milliseconds)
-    const currentTimeMs = currentTime * 1000
+    // Integer ms: the column is an Int and Prisma 8 rejects fractions.
+    const currentTimeMs = Math.round(currentTime * 1000)
     const tenMinutesAgoMs = currentTimeMs - 10 * 60 * 1000
 
     const segments = await db.orm.TranscriptSegment.where({ bookId })
