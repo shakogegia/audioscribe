@@ -11,7 +11,7 @@ A user enables at least one AI provider (Gemini or Ollama in the UI) and chooses
 ## How to get to it (user POV)
 
 - Automatically after ABS setup, the first time a user opens a main page.
-- The "LLM" tab in the setup tab bar, at `/setup/llm`.
+- "AI Providers" in the settings dialog sidebar, at `/settings/llm`.
 
 ## Driving it with drive.cjs
 
@@ -28,4 +28,4 @@ Preconditions: signed in, with ABS configured.
 - Both cards' inputs share the label `htmlFor="openai-api-key"`, so `getByLabel` is ambiguous. Scope by card text and placeholder instead.
 - The model list only fills in after saving the provider. The journey reloads before opening the dropdown.
 - The fake Ollama only answers `/api/tags`. Anything that generates text fails against it, and that's expected.
-- While `/setup/llm` is open, the page keeps requesting `/api/llm` and `/api/settings` every few seconds (seen in `next.log`). It may be intended polling. Check before treating it as a bug.
+- While `/settings/llm` is open, the page keeps requesting `/api/llm` and `/api/settings` every few seconds (seen in `next.log`). It may be intended polling. Check before treating it as a bug.

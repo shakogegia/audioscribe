@@ -31,7 +31,7 @@ export async function updatePrompt(state: PromptFormState, formData: FormData) {
 
   await db.orm.Prompt.where({ slug }).update({ name, prompt, system })
 
-  revalidatePath("/authenticated/(navigation)/(prompts)", "layout")
+  revalidatePath("/settings/prompts")
 
   return {
     message: "Prompt updated",

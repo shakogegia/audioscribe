@@ -11,7 +11,7 @@ A user connects AudioScribe to their Audiobookshelf server by entering its URL a
 ## How to get to it (user POV)
 
 - Automatically after the first sign-in.
-- The "ABS" tab in the setup tab bar, at `/setup/audiobookshelf`.
+- "Audiobookshelf" in the settings dialog sidebar, at `/settings/audiobookshelf`.
 
 ## Driving it with drive.cjs
 

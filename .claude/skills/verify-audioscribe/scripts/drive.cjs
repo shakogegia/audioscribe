@@ -87,7 +87,7 @@ const JOURNEYS = {
 
   // Fill the Audiobookshelf form in the UI and check config.json on disk.
   async "setup-abs"(page) {
-    await page.goto(env.APP_URL + "/setup/audiobookshelf")
+    await page.goto(env.APP_URL + "/settings/audiobookshelf")
     await page.locator("#url").fill(env.ABS_URL)
     await page.locator("#apiKey").fill(env.ABS_API_KEY)
     await shot(page, "setup-abs-01-filled")
@@ -101,7 +101,7 @@ const JOURNEYS = {
 
   // Enable Ollama (the run's fake one), save, pick the default model; check config.json and the Setting row.
   async "setup-llm"(page) {
-    await page.goto(env.APP_URL + "/setup/llm")
+    await page.goto(env.APP_URL + "/settings/llm")
     const ollamaCard = page.locator("[data-slot=card]").filter({ hasText: "Free and private access to local LLMs" })
     await ollamaCard.getByRole("switch").click()
     await ollamaCard.getByPlaceholder("http://localhost:11434").fill(env.OLLAMA_URL)

@@ -29,5 +29,5 @@ export async function updateSuggestions(suggestions: ChatQuickQuestion[]) {
       )
     }
   })
-  await revalidatePath("/authenticated/(navigation)/(config)", "layout")
+  await revalidatePath("/settings/suggestions")
 }

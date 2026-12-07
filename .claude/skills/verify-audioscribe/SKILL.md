@@ -58,11 +58,11 @@ Read-only. Checks: our `next` process group is alive and runs from this repo, th
 NODE_PATH="$(npm root -g)" node $S/drive.cjs "$RUN_DIR" login setup-abs setup-llm library
 ```
 
-Journeys run in the order given in one browser context, so the login session carries over. Each prints `PASS`/`FAIL`; the first failure stops the run, screenshots `<journey>-FAILED.png`, and exits 1. Order matters on a fresh run: `login` → `setup-abs` → `setup-llm` → anything under `/home`, `/book`, `/favorites`, `/processed`, `/processing`. The `(main)` layout redirects to `/setup/audiobookshelf` or `/setup/llm` until both are configured.
+Journeys run in the order given in one browser context, so the login session carries over. Each prints `PASS`/`FAIL`; the first failure stops the run, screenshots `<journey>-FAILED.png`, and exits 1. Order matters on a fresh run: `login` → `setup-abs` → `setup-llm` → anything under `/home`, `/book`, `/favorites`, `/processed`, `/processing`. The `(main)` layout redirects to `/settings/audiobookshelf` or `/settings/llm` until both are configured.
 
 | Journey | Proves |
 | --- | --- |
-| `login` | `/` redirects to `/login`; wrong password shows "Invalid email or password."; right one sets an httpOnly `session` cookie and lands on `/setup/audiobookshelf` |
+| `login` | `/` redirects to `/login`; wrong password shows "Invalid email or password."; right one sets an httpOnly `session` cookie and lands on `/settings/audiobookshelf` |
 | `setup-abs` | The ABS form (`#url`, `#apiKey`, "Save") writes both values into `DATA_DIR/config.json` |
 | `setup-llm` | Enabling Ollama + Base URL + "Save Configuration" writes `config.json`; choosing `verify-model:latest` writes `Setting(ai.model)` in SQLite |
 | `library` | `/home` lists the newest book from the ABS library, matched by title fetched from the ABS API |

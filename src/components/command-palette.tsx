@@ -1,22 +1,10 @@
 import {
-  AudioLinesIcon,
-  BadgeInfo,
-  ChartNoAxesCombinedIcon,
-  BellIcon,
   BookOpenCheckIcon,
-  BrainCircuitIcon,
-  BrainIcon,
   CircleDashedIcon,
-  DatabaseZapIcon,
   HomeIcon,
-  Layers2Icon,
-  LibraryBigIcon,
-  MicIcon,
   MoonIcon,
-  NavigationIcon,
   StarIcon,
   SunIcon,
-  WebhookIcon,
 } from "lucide-react"
 
 import {
@@ -30,13 +18,15 @@ import {
   CommandSeparator,
 } from "@/components/ui/command"
 import { useTheme } from "next-themes"
-import { useRouter } from "next/navigation"
-import { useEffect, useState } from "react"
+import { usePathname, useRouter } from "next/navigation"
+import { Fragment, useEffect, useState } from "react"
+import { settingsGroups, settingsHref } from "@/components/settings/sections"
 
 export function CommandPalette() {
   const [_, setQuery] = useState<string>("")
   const [open, setOpen] = useState(false)
   const router = useRouter()
+  const pathname = usePathname()
   const { systemTheme, setTheme } = useTheme()
 
   useEffect(() => {
@@ -51,7 +41,9 @@ export function CommandPalette() {
   }, [])
 
   function navigateTo(path: string) {
-    router.push(path)
+    // Inside the settings dialog, switch sections in place so closing it still returns to the page underneath.
+    if (pathname.startsWith("/settings") && path.startsWith("/settings")) router.replace(path)
+    else router.push(path)
     setOpen(false)
   }
 
@@ -101,68 +93,19 @@ export function CommandPalette() {
             </CommandItem>
           </CommandGroup>
           <CommandSeparator />
-          <CommandGroup heading="Prompts">
-            <CommandItem onSelect={() => navigateTo("/prompts")}>
-              <BrainIcon />
-              <span>Prompts</span>
-            </CommandItem>
-            <CommandItem onSelect={() => navigateTo("/prompts/suggestions")}>
-              <NavigationIcon />
-              <span>Suggestions</span>
-            </CommandItem>
-          </CommandGroup>
-          <CommandSeparator />
-          <CommandGroup heading="iOS">
-            <CommandItem onSelect={() => navigateTo("/ios/shortcuts")}>
-              <Layers2Icon />
-              <span>Shortcuts</span>
-            </CommandItem>
-            <CommandItem onSelect={() => navigateTo("/ios/endpoints")}>
-              <WebhookIcon />
-              <span>Endpoints</span>
-            </CommandItem>
-          </CommandGroup>
-          <CommandSeparator />
-          <CommandGroup heading="Analytics">
-            <CommandItem onSelect={() => navigateTo("/stats")}>
-              <ChartNoAxesCombinedIcon />
-              <span>Stats</span>
-            </CommandItem>
-          </CommandGroup>
-          <CommandSeparator />
-          <CommandGroup heading="Configuration">
-            <CommandItem onSelect={() => navigateTo("/setup/audiobookshelf")}>
-              <LibraryBigIcon />
-              <span>Audiobookshelf</span>
-            </CommandItem>
-            <CommandItem onSelect={() => navigateTo("/setup/llm")}>
-              <BrainCircuitIcon />
-              <span>AI Providers</span>
-            </CommandItem>
-            <CommandItem onSelect={() => navigateTo("/setup/transcription")}>
-              <AudioLinesIcon />
-              <span>Transcription</span>
-            </CommandItem>
-            <CommandItem onSelect={() => navigateTo("/setup/tts")}>
-              <MicIcon />
-              <span>Text-to-Speech</span>
-            </CommandItem>
-            <CommandItem onSelect={() => navigateTo("/setup/pushover")}>
-              <BellIcon />
-              <span>Pushover</span>
-            </CommandItem>
-            <CommandItem onSelect={() => navigateTo("/cache")}>
-              <DatabaseZapIcon />
-              <span>Cache</span>
-            </CommandItem>
-          </CommandGroup>
-          <CommandSeparator />
-          <CommandGroup heading="Other">
-            <CommandItem onSelect={() => navigateTo("/about")}>
-              <BadgeInfo />
-              <span>About</span>
-            </CommandItem>
-          </CommandGroup>
+          {settingsGroups.map((group, index) => (
+            <Fragment key={group.label}>
+              {index > 0 && <CommandSeparator />}
+              <CommandGroup heading={group.label}>
+                {group.sections.map(section => (
+                  <CommandItem key={section.slug} onSelect={() => navigateTo(settingsHref(section.slug))}>
+                    <section.icon />
+                    <span>{section.label}</span>
+                  </CommandItem>
+                ))}
+              </CommandGroup>
+            </Fragment>
+          ))}
         </CommandList>
       </Command>
     </CommandDialog>
